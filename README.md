@@ -88,4 +88,6 @@ Any other AI tool can read the skills, but auto-check needs a connector for it.
 
 Several skills open extra agents, which costs tokens. Most of them do that only when you ask. language-scan opens one reader on its own for whole screens, and why-how and write-plan may use a few helpers that only read when the question or the project is large.
 
+Do you want all your AI tools to remember the same things? [One Braincell](https://github.com/eneskir/one-braincell) is a folder of plain text that they all read and write. The skills work with or without it.
+
 License: [MIT](LICENSE).
