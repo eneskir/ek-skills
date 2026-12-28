@@ -4,7 +4,15 @@ Skills for people who work with AI coding tools such as Claude Code and Codex. T
 
 ## Install
 
-**Claude Code:** type these two lines and you have all of them.
+Give this to your AI tool:
+
+```
+Install the skills from https://github.com/eneskir/one-braincell-addons
+```
+
+Want only one? Name it: "Install the skill go-wild from ...". Then start a new chat.
+
+In Claude Code you can also type it yourself:
 
 ```
 /plugin marketplace add eneskir/one-braincell-addons
@@ -17,7 +25,7 @@ To take only one, put its name in place of `everything`:
 /plugin install swarm@one-braincell-addons
 ```
 
-**Several AI tools, or another one than Claude Code:** see [Set up all your AI tools](#set-up-all-your-ai-tools). Or copy the folder of the skill you want from [skills](skills) into the skills folder of your tool.
+**For the AI that installs them:** every folder in [skills](skills) that holds a `SKILL.md` is one skill. Copy the whole folder, under its own name, into the skills folder of the tool you run in: `~/.claude/skills` for Claude Code, `~/.agents/skills` for Codex and most others. Leave out a skill that is already there and say so. Do not change any settings. Only auto-check needs more than its folder, so ask before you connect it: see [Set up all your AI tools](#set-up-all-your-ai-tools).
 
 ## The skills
 
