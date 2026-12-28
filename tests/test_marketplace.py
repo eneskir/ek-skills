@@ -23,11 +23,7 @@ class MarketplaceTest(unittest.TestCase):
         entries = {entry["name"]: entry["source"] for entry in self.market["plugins"]}
         self.assertEqual(len(entries), len(self.market["plugins"]), "a name is listed twice")
         self.own = {name: source for name, source in entries.items() if isinstance(source, str) and name != "everything"}
-        # A web address, not {"source": "github"}: that form can try SSH, which fails where GitHub's key is unknown.
-        links = {name: re.fullmatch(r"https://github\.com/([^/]+/[^/]+)\.git", source["url"])
-                 for name, source in entries.items() if not isinstance(source, str)}
-        self.assertTrue(all(links.values()), links)
-        self.elsewhere = {name: link[1] for name, link in links.items()}
+        self.assertEqual(len(self.own) + 1, len(entries), "every skill is in this repository")
         self.assertEqual(entries["everything"], "./everything")
 
     def test_the_folders_and_the_list_agree(self):
@@ -37,14 +33,10 @@ class MarketplaceTest(unittest.TestCase):
     def test_the_page_and_the_list_agree(self):
         page = read("README.md")
         self.assertEqual(set(re.findall(r"(?m)^\| \[([^\]]+)\]\(skills/\1\)", page)), set(self.own))
-        self.assertEqual(dict(re.findall(r"(?m)^\| \[([^\]]+)\]\(https://github\.com/([^)]+)\)", page)), self.elsewhere)
-        # Every add-on is called like its repository.
-        others = {name for name, repo in self.elsewhere.items() if repo.split("/")[1] != name}
-        self.assertEqual(others, set())
         self.assertIn(f"@{self.market['name']}\n", page)
 
     def test_everything_is_everything(self):
-        self.assertEqual(sorted(manifest("everything")["dependencies"]), sorted(self.own | self.elsewhere))
+        self.assertEqual(sorted(manifest("everything")["dependencies"]), sorted(self.own))
 
 
 class SkillTest(unittest.TestCase):

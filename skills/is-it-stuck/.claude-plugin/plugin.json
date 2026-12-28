@@ -1,0 +1,15 @@
+{
+  "name": "is-it-stuck",
+  "version": "1.0.0",
+  "description": "Notices when a long background job is stuck, so you hear about it after minutes and not at the end.",
+  "author": {
+    "name": "One Braincell"
+  },
+  "license": "MIT",
+  "keywords": [
+    "background",
+    "long-running",
+    "watchdog",
+    "stuck"
+  ]
+}

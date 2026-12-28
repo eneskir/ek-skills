@@ -1,0 +1,15 @@
+{
+  "name": "handoff",
+  "version": "1.0.0",
+  "description": "Hands a project over between AI coding tools: wrap up in one, continue in another.",
+  "author": {
+    "name": "One Braincell"
+  },
+  "license": "MIT",
+  "keywords": [
+    "handoff",
+    "codex",
+    "session",
+    "notes"
+  ]
+}

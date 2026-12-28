@@ -10,7 +10,7 @@ Say "swarm it" and your AI coding tool stops doing a big job piece by piece. It 
 
 ## Set it up
 
-In Claude Code, add the list once, as the [main page](../../README.md#install-in-claude-code) shows. Then type:
+In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
 /plugin install swarm@one-braincell-addons

@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Slips</title>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/24px Arial,sans-serif;color:#222;background:#fff}main{padding:40px}
+.cards{display:flex}.card{width:240px;height:120px;border-radius:12px;background:#eee;padding:16px;margin-right:16px}.card:nth-child(2){margin-right:13px}
+.bar{display:flex;align-items:start;gap:8px;margin-bottom:24px}button{width:96px;height:40px;border:0;border-radius:8px;background:#222;color:#fff;font:16px/24px Arial,sans-serif;padding:0}
+#copy{height:38px}#share{padding-left:6px}.rows{margin:24px 0 0;padding:0;list-style:none}.rows b,.rows i{display:block}.rows li:nth-child(3) i{margin-top:3px}#note{margin-left:2px;width:300px;background:#efefef;border-radius:11px;padding:8px 16px;margin-top:24px}
+#name{width:90px;overflow:hidden;white-space:nowrap}#state{display:flex;gap:8px;margin-top:24px}</style>
+<main><div class="bar"><button id="save" onclick="document.getElementById('said').textContent='Saving…'">Save</button><button id="copy">Copy</button><button id="share">Share</button></div>
+<div class="cards"><div class="card">Lamps</div><div class="card">Chairs</div><div class="card">Rugs</div><div class="card">Tables</div></div>
+<ul class="rows"><li><b>Oslo</b><i>Two nights</i></li><li><b>Bergen</b><i>One night</i></li><li><b>Voss</b><i>Four nights</i></li></ul>
+<div id="note">It's new...</div><div id="name">Copenhagen harbour</div>
+<div id="state"><span id="said">Saved</span><span id="warn">2 warnings</span></div></main></html>

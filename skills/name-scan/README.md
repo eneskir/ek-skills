@@ -8,7 +8,7 @@ Each name is looked up as written, in lower case, joined (`Concert A` as `concer
 
 ## Set up
 
-In Claude Code, add the list once, as the [main page](../../README.md#install-in-claude-code) shows. Then type:
+In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
 /plugin install name-scan@one-braincell-addons

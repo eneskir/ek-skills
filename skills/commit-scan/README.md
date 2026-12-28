@@ -14,7 +14,7 @@ What it finds is printed masked, as `[***]`. The word or key itself is not in th
 
 ## Set up
 
-In Claude Code, add the list once, as the [main page](../../README.md#install-in-claude-code) shows. Then type:
+In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
 /plugin install commit-scan@one-braincell-addons
