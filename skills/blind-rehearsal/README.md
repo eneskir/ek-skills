@@ -8,7 +8,7 @@ You wrote the handover, the brief or the instructions, so you cannot see what is
 
 ## Set it up
 
-In Claude Code, add the list once, as the [main page](../../README.md#install-in-claude-code) shows. Then type:
+In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
 /plugin install blind-rehearsal@one-braincell-addons

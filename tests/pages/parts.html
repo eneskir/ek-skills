@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Parts</title>
+<body style="margin:40px;font:16px/24px Arial,sans-serif"><button id="ask" onclick="if (confirm('Sure?')) this.textContent = 'Yes, it is done'">Ask</button><div id="host"></div>
+<p><select class="pick" style="height:36px"><option>One</option></select></p><p><select class="pick" style="height:36px"><option>Two</option></select></p><p><select class="pick" id="odd" style="height:34px"><option>Three</option></select></p>
+<div class="box" style="background:#eee;padding:20px 24px">A</div><div class="box" style="background:#eee;padding:20px 24px">B</div><div class="box" id="askew" style="background:#eee;padding:20px 24px 20px 22px">C</div>
+<iframe srcdoc="<p>inside</p>" style="border:0"></iframe>
+<script>document.getElementById("host").attachShadow({mode: "open"}).innerHTML = `<style>div{display:flex}i{width:60px;height:40px;background:#ddd;margin-right:16px}i:nth-child(2){margin-right:13px}</style><div><i></i><i></i><i></i><i></i></div>`;</script></body></html>

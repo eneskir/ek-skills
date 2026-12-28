@@ -18,17 +18,17 @@
     {
       "name": "afk-mode",
       "description": "Works on your project while you are away, does not wait for you, and leaves a short report instead of a pile of questions.",
-      "source": {"source": "url", "url": "https://github.com/eneskir/afk-mode.git"}
+      "source": "./skills/afk-mode"
     },
     {
       "name": "is-it-stuck",
       "description": "Notices when a long background job is stuck, so you hear about it after minutes and not at the end.",
-      "source": {"source": "url", "url": "https://github.com/eneskir/is-it-stuck.git"}
+      "source": "./skills/is-it-stuck"
     },
     {
       "name": "handoff",
       "description": "Hands a project over between AI coding tools: wrap up in one, continue in another.",
-      "source": {"source": "url", "url": "https://github.com/eneskir/handoff.git"}
+      "source": "./skills/handoff"
     },
     {
       "name": "write-plan",
@@ -43,12 +43,12 @@
     {
       "name": "ask-the-crew",
       "description": "Asks all the AI tools on your computer the same question at once and brings back their answers or votes.",
-      "source": {"source": "url", "url": "https://github.com/eneskir/ask-the-crew.git"}
+      "source": "./skills/ask-the-crew"
     },
     {
       "name": "persona-test",
       "description": "AI personas try your app, site or design for the first time and show where people may get stuck. The findings are checked before anything is fixed.",
-      "source": {"source": "url", "url": "https://github.com/eneskir/persona-test.git"}
+      "source": "./skills/persona-test"
     },
     {
       "name": "blind-rehearsal",
@@ -58,7 +58,7 @@
     {
       "name": "attention-to-detail",
       "description": "Goes over finished design work for the small things nobody notices at first: uneven gaps, edges that almost line up, stray lines in icons, things that jump. Say \"atd\".",
-      "source": {"source": "url", "url": "https://github.com/eneskir/attention-to-detail.git"}
+      "source": "./skills/attention-to-detail"
     },
     {
       "name": "language-scan",

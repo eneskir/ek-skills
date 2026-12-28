@@ -16,9 +16,7 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -189,18 +187,15 @@ def new_text(ai, path, config, a):
 
 
 def skill_list():
-    """(name, folder or address) of the skills in the list that this folder came with."""
+    """(name, folder) of the skills in the list that this folder came with."""
     root = HERE.parent.parent
     found = root / ".claude-plugin/marketplace.json"
     if not found.exists():
         return []
     out = []
     for p in json.loads(found.read_text(encoding="utf-8"))["plugins"]:
-        source = p["source"]
-        if isinstance(source, dict):
-            out.append((p["name"], source["url"]))
-        elif (root / source / "SKILL.md").exists():
-            out.append((p["name"], root / source))
+        if (root / p["source"] / "SKILL.md").exists():
+            out.append((p["name"], root / p["source"]))
     return out
 
 
@@ -226,18 +221,7 @@ def add_skills(chosen, leave_out, write):
         missing = [(n, s) for n, s in skills if not any((place / x / "SKILL.md").exists() for x in with_others(n))]
         print("skills in %s: %s %s" % (slashes(place), "added" if write else "would add", ", ".join(n for n, _ in missing) or "none"))
         for name, source in missing if write else []:
-            with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as work:
-                if not isinstance(source, Path):
-                    got = subprocess.run(["git", "clone", "-q", "--depth", "1", source, work + "/it"], capture_output=True, text=True, encoding="utf-8", errors="replace")
-                    if got.returncode:
-                        print("  %s: could not be downloaded: %s" % (name, got.stderr.strip()[-200:]))
-                        continue
-                    source = Path(work, "it")
-                source = next((p for p in (source, source / "skills" / name) if (p / "SKILL.md").exists()), None)
-                if source:
-                    shutil.copytree(source, place / name, ignore=left_out)
-                else:
-                    print("  %s: no SKILL.md in it" % name)
+            shutil.copytree(source, place / name, ignore=left_out)
 
 
 def save(path, text):

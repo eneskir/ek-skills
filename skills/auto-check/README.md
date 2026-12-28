@@ -32,7 +32,7 @@ They read English and Turkish. The AI is sent back once in a turn at most, with 
 
 ## Set up
 
-The short way is to let your AI tool do it: paste the text from [Set up a new computer](../../README.md#set-up-a-new-computer).
+The short way is to let your AI tool do it: paste the text from [Set up all your AI tools](../../README.md#set-up-all-your-ai-tools).
 
 By hand: you need Python 3.10 or newer, and git for the skills. Download this repository, open the folder `skills/auto-check` and look at what would change:
 
@@ -53,7 +53,7 @@ Then start a new chat. **Codex** also asks you to trust the new hooks once: open
 
 `python install.py codex --write` connects one tool. `python install.py --remove --write` disconnects them all and leaves the skills.
 
-In Claude Code you can also install the skill, so that you can say "connect auto-check" or "add a check for this" instead. Add the list once, as the [main page](../../README.md#install-in-claude-code) shows, and type:
+In Claude Code you can also install the skill, so that you can say "connect auto-check" or "add a check for this" instead. Add the list once, as the [main page](../../README.md#install) shows, and type:
 
 ```
 /plugin install auto-check@one-braincell-addons

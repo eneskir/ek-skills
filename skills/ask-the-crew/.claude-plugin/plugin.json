@@ -1,0 +1,16 @@
+{
+  "name": "ask-the-crew",
+  "version": "1.0.0",
+  "description": "Asks all the AI tools on your computer the same question at once and brings back their answers or votes.",
+  "author": {
+    "name": "One Braincell"
+  },
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "opencode",
+    "antigravity",
+    "second-opinion",
+    "vote"
+  ]
+}

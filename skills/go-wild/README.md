@@ -14,7 +14,7 @@ Say "go wild check" if you only want to know what is wrong. It then changes noth
 
 ## Set it up
 
-In Claude Code, add the list once, as the [main page](../../README.md#install-in-claude-code) shows. Then type:
+In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
 /plugin install go-wild@one-braincell-addons

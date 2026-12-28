@@ -6,7 +6,7 @@ The skill checks each item first and shows a plan. After the move it reads the b
 
 ## Set up
 
-In Claude Code, add the list once, as the [main page](../../README.md#install-in-claude-code) shows. Then type:
+In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
 /plugin install recycle-bin@one-braincell-addons
