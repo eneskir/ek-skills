@@ -30,6 +30,12 @@ COMMON = set("that this with from have what when where which your they them ther
 SHORT = {w[:6] for w in COMMON}
 
 
+def path_parts(command):
+    """The parts of a shell command that may be paths. A quoted path keeps its spaces: "notes/My README.md" is one."""
+    whole = re.sub(r"""(["'])([^"'()\n]*/[^"'()\n]*)\1""", lambda m: m[1] + m[2].replace(" ", "_") + m[1], record.slashes(command))
+    return re.split(r"[\s\"'=]+", whole)
+
+
 def words(text):
     """The words that say what a text is about, cut to their first six letters so that endings do not matter."""
     found = re.findall(r"[^\W\d_]{4,}", text.replace(chr(0x130), "i").lower())
@@ -87,7 +93,7 @@ def check(e):
     if e.busy or not said or len(e.turn.prompt) > 3000 or e.turn.prompt.rstrip().endswith("?") or SAID.search(e.text) or e.state.get("asked") == e.turn.prompt[:80]:
         return None
     for x in e.turn.lines:  # also in folders whose changes count as no work, as notes are often kept there
-        if x["k"] == "edit" and SAVED.match(record.slashes(x["v"])) and not record.TEMPORARY.search("/" + record.slashes(x["v"])) or x["k"] == "shell" and record.runs(x["v"]) and any(map(SAVED.match, re.split(r"[\s\"'=]+", record.slashes(x["v"])))):
+        if x["k"] == "edit" and SAVED.match(record.slashes(x["v"])) and not record.TEMPORARY.search("/" + record.slashes(x["v"])) or x["k"] == "shell" and record.runs(x["v"]) and any(map(SAVED.match, path_parts(x["v"]))):
             return None
     e.state["asked"] = e.turn.prompt[:80]
     return ("The user's message sounds like a standing rule: «%s». If it is one, save it where the user keeps rules and notes, or in %s, "

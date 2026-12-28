@@ -113,7 +113,13 @@ def fault(e, path):
                 return "%s moves in a choppy way, and \"%s\" is not asked for in any message of the user in this chat. Quote the words that ask for it exactly, ask the user, or make the movement smooth." % (file.name, w)
         with open(chat, "rb") as f:
             f.seek(max(0, f.seek(0, 2) - 200_000_000))
-            lines = [line.decode("utf-8", "replace") for line in f if len(line) < 300_000 and re.search(rb'"name": ?"Read"', line)]
+            lines, failed = [], set()
+            for line in f:
+                if len(line) < 300_000 and re.search(rb'"name": ?"Read"', line):
+                    lines.append(line.decode("utf-8", "replace"))
+                elif len(line) < 300_000 and re.search(rb'"is_error": ?true', line):  # that picture was never seen
+                    failed.update(re.findall(r'"tool_use_id": ?"([^"]+)"', line.decode("utf-8", "replace")))
+        lines = [line for line in lines if not failed & set(re.findall(r'"id": ?"([^"]+)"', line))]
         text = re.sub(r"[/\x5c]+", "/", "".join(lines))
         names = [s for s in seen["sheets"] if not re.search(r'"file_path": ?"[^"]*%s"' % re.escape("/".join(s.split("/")[-2:])), text, re.I)]
         if names:
