@@ -1,0 +1,8 @@
+{
+  "name": "recycle-bin",
+  "version": "1.0.2",
+  "description": "Moves files to the Windows Recycle Bin instead of deleting them for good, and proves that they arrived.",
+  "author": {"name": "One Braincell"},
+  "license": "MIT",
+  "keywords": ["windows", "recycle-bin", "delete", "safety", "files"]
+}

@@ -1,0 +1,94 @@
+{
+  "name": "one-braincell-addons",
+  "description": "Small tools for people who work with AI coding tools. Each one works alone.",
+  "owner": {
+    "name": "One Braincell"
+  },
+  "plugins": [
+    {
+      "name": "everything",
+      "description": "Installs all the add-ons of this list at once.",
+      "source": "./everything"
+    },
+    {
+      "name": "swarm",
+      "description": "Splits one big job into independent parts, gives each to its own subagent at the same time, then joins, tests and reports once. Say \"swarm it\".",
+      "source": "./skills/swarm"
+    },
+    {
+      "name": "afk-mode",
+      "description": "Works on your project while you are away, does not wait for you, and leaves a short report instead of a pile of questions.",
+      "source": {"source": "url", "url": "https://github.com/eneskir/afk-mode.git"}
+    },
+    {
+      "name": "is-it-stuck",
+      "description": "Notices when a long background job is stuck, so you hear about it after minutes and not at the end.",
+      "source": {"source": "url", "url": "https://github.com/eneskir/is-it-stuck.git"}
+    },
+    {
+      "name": "handoff",
+      "description": "Hands a project over between AI coding tools: wrap up in one, continue in another.",
+      "source": {"source": "url", "url": "https://github.com/eneskir/handoff.git"}
+    },
+    {
+      "name": "write-plan",
+      "description": "Splits a big job into small steps that each end in something you can see, and writes the plan down before anything is built.",
+      "source": "./skills/write-plan"
+    },
+    {
+      "name": "go-wild",
+      "description": "Checks a whole project of any kind, proves what is wrong, weak or missing, and fixes what is safe. Say \"go wild\".",
+      "source": "./skills/go-wild"
+    },
+    {
+      "name": "ask-the-crew",
+      "description": "Asks all the AI tools on your computer the same question at once and brings back their answers or votes.",
+      "source": {"source": "url", "url": "https://github.com/eneskir/ask-the-crew.git"}
+    },
+    {
+      "name": "persona-test",
+      "description": "AI personas try your app, site or design for the first time and show where people may get stuck. The findings are checked before anything is fixed.",
+      "source": {"source": "url", "url": "https://github.com/eneskir/persona-test.git"}
+    },
+    {
+      "name": "blind-rehearsal",
+      "description": "A reader who knows nothing about the work tries to use your handover, brief or instructions before you send them.",
+      "source": "./skills/blind-rehearsal"
+    },
+    {
+      "name": "attention-to-detail",
+      "description": "Goes over finished design work for the small things nobody notices at first: uneven gaps, edges that almost line up, stray lines in icons, things that jump. Say \"atd\".",
+      "source": {"source": "url", "url": "https://github.com/eneskir/attention-to-detail.git"}
+    },
+    {
+      "name": "language-scan",
+      "description": "Checks that every button, label, picture text and post means the right thing when it is read alone.",
+      "source": "./skills/language-scan"
+    },
+    {
+      "name": "name-scan",
+      "description": "Looks up every name idea for a bad or unwanted meaning in other languages.",
+      "source": "./skills/name-scan"
+    },
+    {
+      "name": "auto-check",
+      "description": "Watches what your AI tool really did and sends it back when it stops early, did not try its work, skipped a skill or forgot what you decided.",
+      "source": "./skills/auto-check"
+    },
+    {
+      "name": "recycle-bin",
+      "description": "On Windows, moves approved files to the Recycle Bin instead of deleting them, and proves that they arrived.",
+      "source": "./skills/recycle-bin"
+    },
+    {
+      "name": "commit-scan",
+      "description": "Looks for private names, email addresses, secret keys and credential files right before a commit.",
+      "source": "./skills/commit-scan"
+    },
+    {
+      "name": "why-how",
+      "description": "Finds out why something in your project is the way it is, with sources, or explains how it works in plain words.",
+      "source": "./skills/why-how"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "language-scan": {
+    "message": "\\b(language scan|sounds? natural|dil taramas[ıi]|do[ğg]al m[ıi])",
+    "files": "(\\.html?$|(^|/)readme[^/]*\\.md$|/(locales?|i18n|l10n|lang|translations?)/[^/]+\\.(json|ya?ml|po|arb|ts)$|\\.(po|arb|resx|strings)$)",
+    "why": "People will read the words you changed, and nobody read them alone, as a stranger would."
+  },
+  "slop-hater": {
+    "also": ["ai-slop-scan"],
+    "message": "\\b(posters?|logos?|illustrations?|ai slop|afi[şs]\\w*|ill[üu]strasyon\\w*|looks? like ai)\\b"
+  },
+  "attention-to-detail": {
+    "message": "\\b(atd|attention to detail|pixel perfect|aligned|misaligned|alignment|uneven|hizal[ıi]\\w*)\\b"
+  },
+  "name-scan": {
+    "message": "\\b(name (ideas?|scan|check)|(find|suggest|need|other|better|new|garbage|bad) (a |me )?(\\w+ )?names?|isim (öner|bul|ara)\\w*|ad (öner|bul)\\w*)\\b"
+  },
+  "blind-rehearsal": {
+    "message": "\\b(blind (rehearsal|read)|dry run this|would (somebody|someone) else understand)\\b"
+  },
+  "go-wild": {
+    "message": "(?<!colour )(?<!colours )(?<!color )(?<!colors )(?<!style )(?<!styles )\\bgo (wild|crazy)\\b(?! (with|in|for|using)\\b)(?! on (the |your |its |my |some )?(colou?rs?|palettes?|styles?|styling|fonts?|typography|layouts?|shapes?|looks?|effects?|animations?)\\b)|\\blet it loose\\b|\\btear (it|this) apart\\b|\\b(check|find) everything (wrong )?(about|with|in) (it|(this|the|my) (whole )?(project|site|website|app|program|poster|logo|brand))\\b|\\bprojenin her şeyini kontrol et|\\bne var ne yok bul"
+  },
+  "persona-test": {
+    "message": "\\bpersona[- ]?test\\w*"
+  },
+  "ask-the-crew": {
+    "also": ["crew"],
+    "message": "\\bask (the crew|every(body|one)|(the )?other ais)\\b|\\b(ekibe|herkese) sor"
+  },
+  "swarm": {
+    "message": "\\b(swarm|zerg) (it|this)\\b"
+  },
+  "write-plan": {
+    "message": "\\b(plan (this|it)|(write|make) a plan|break (this|it) down|planla|plan yaz)\\b"
+  },
+  "why-how": {
+    "message": "\\bwhy (is|does|do|did|was) (this|the|it)\\b.{0,80}\\b(code|file|setting|function|script)\\b"
+  },
+  "afk-mode": {
+    "message": "\\b(afk|oto mod)\\b"
+  },
+  "handoff": {
+    "message": "^\\s*(wrap up|continue|where are we\\??)\\s*$"
+  },
+  "is-it-stuck": {
+    "message": "\\b(is (it|this) stuck|still (running|going))\\b"
+  },
+  "commit-scan": {
+    "command": "\\bgit\\b[^|;&\\n]*\\scommit\\b",
+    "fine": "scan\\.py|--dry-run|commit-(tree|graph)|\\bgit\\b[^|;&\\n]*\\b(log|show|config|help)\\b",
+    "why": "This commit was not checked for private names, addresses and keys."
+  },
+  "recycle-bin": {
+    "command": "(^|[;&|(\\n]\\s*|\\bsudo\\s+)(rm|rmdir|del|erase|remove-item)\\s",
+    "fine": "/tmp/|\\btemp\\b|scratch|node_modules|\\b(build|dist|out|target|coverage|cache|__pycache__|work|trial)\\b|\\$\\{?\\w|--cached",
+    "why": "This deletes for good."
+  }
+}

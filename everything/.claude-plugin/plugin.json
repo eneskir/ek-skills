@@ -1,0 +1,27 @@
+{
+  "name": "everything",
+  "version": "1.0.1",
+  "description": "Installs all the One Braincell add-ons at once.",
+  "author": {
+    "name": "One Braincell"
+  },
+  "license": "MIT",
+  "dependencies": [
+    "swarm",
+    "afk-mode",
+    "is-it-stuck",
+    "handoff",
+    "write-plan",
+    "go-wild",
+    "ask-the-crew",
+    "persona-test",
+    "blind-rehearsal",
+    "attention-to-detail",
+    "language-scan",
+    "name-scan",
+    "auto-check",
+    "recycle-bin",
+    "commit-scan",
+    "why-how"
+  ]
+}

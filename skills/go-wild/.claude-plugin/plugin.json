@@ -1,0 +1,8 @@
+{
+  "name": "go-wild",
+  "version": "1.0.1",
+  "description": "Checks a whole project of any kind, proves what is wrong, weak or missing, and fixes what is safe. Say \"go wild\".",
+  "author": {"name": "One Braincell"},
+  "license": "MIT",
+  "keywords": ["review", "audit", "quality", "design", "code"]
+}

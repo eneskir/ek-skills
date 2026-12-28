@@ -1,0 +1,140 @@
+# auto-check
+
+Stops your AI tool at the moment it is about to make a mistake you have already corrected ten times, and sends it back to work.
+
+A rule in an instruction file is a request. The AI reads it at the start and may forget it an hour later. auto-check is a small program that the tool itself runs when you send a message, before it changes something and before it ends its turn. It keeps a record of what the AI really did, so it does not have to believe what the AI says.
+
+> **AI:** I made the page. I haven't opened it in a browser.
+>
+> **auto-check, to the AI:** You did not look at the screen after your last change (index.html). Open the real result and use it as its user would, and show the user a picture of it as proof.
+>
+> **AI:** I looked at it on a phone and on a wide screen. On the wide one the last word stood alone on its line; that is fixed. The button does nothing yet.
+
+It is one program for Claude Code, Codex, Gemini CLI, Antigravity and OpenCode 2. However many checks you add, each moment starts one process, and it runs only the checks that belong to that moment.
+
+## The checks it comes with
+
+| Check | When it steps in |
+|---|---|
+| **keep_going** | The AI announces the next step and stops, or waits for you to type "continue". |
+| **try_it** | It calls something done but did not look at the screen or run the code after its last change, or does not say what it left untried. It has to show proof and look for the same mistake elsewhere. |
+| **even_layout** | It changed a screen and did not measure edges, gaps and sizes. |
+| **right_skill** | Your message, a command or a changed file fits a skill you have installed. The AI is told to read that skill before it starts, and is sent back if it did not. |
+| **remember** | Your message touches something you decided earlier: the AI gets those lines before it answers. If you state a standing rule, it has to save it. |
+| **feature_map** | A project has no `FEATURES.md`, the list of what it can do, or the AI changed a screen without looking at that list. |
+| **skill_trial** | It changed a skill, `AGENTS.md` or `CLAUDE.md`, and no fresh AI has tried the new text. |
+| **plain_words** | Its answer or a page it wrote has words that sound machine-written. |
+| **watch_video** | It is about to show, upload or post a video whose every frame was not checked. `video_check.py` finds movement that runs at a few pictures a second, sudden jumps, moves that start at full speed, flashes, dead time and loud sound, and makes picture sheets that the AI has to open. A choppy or stop-motion look passes when you asked for it: the AI has to quote your words. Only in Claude Code can it see whether the sheets were opened and whether you wrote those words; the other tools are told to do it. Needs ffmpeg, numpy and opencv-python. |
+| **how_long** | Something still runs in the background and it did not say when that will be done. Claude Code only; the other tools do not report what is running. |
+| **do_it_yourself** | It hands you a list of clicks that it could do itself. |
+
+They read English and Turkish. The AI is sent back once in a turn at most, with everything in one list, so it cannot go round in circles. It is left alone when it asked you something, waits for a build, has hit a usage limit, or was told to stop.
+
+## Set up
+
+The short way is to let your AI tool do it: paste the text from [Set up a new computer](../../README.md#set-up-a-new-computer).
+
+By hand: you need Python 3.10 or newer, and git for the skills. Download this repository, open the folder `skills/auto-check` and look at what would change:
+
+```
+python install.py --skills
+```
+
+It lists the settings file of every AI tool it finds and changes nothing. When you agree:
+
+```
+python install.py --skills --write
+```
+
+- The program is copied to `~/.auto-check` and added to those settings files. A copy of each file is kept beside it with the ending `.before-auto-check`.
+- `--skills` also gives every tool the skills of [this list](../../README.md) that it does not have yet, so that right_skill has something to point to. Skills you already have stay as they are. Leave some out with `--without swarm handoff`, or leave out `--skills`.
+
+Then start a new chat. **Codex** also asks you to trust the new hooks once: open Settings > Hooks in the app, or type `/hooks` in the terminal.
+
+`python install.py codex --write` connects one tool. `python install.py --remove --write` disconnects them all and leaves the skills.
+
+In Claude Code you can also install the skill, so that you can say "connect auto-check" or "add a check for this" instead. Add the list once, as the [main page](../../README.md#install-in-claude-code) shows, and type:
+
+```
+/plugin install auto-check@one-braincell-addons
+```
+
+## You already have hook scripts?
+
+```
+python install.py claude --adopt --write
+```
+
+This moves the Python hook scripts in your Claude Code settings into auto-check. They keep their files and give the same answers, but run inside one process. Four small scripts before each command took about 0.6 seconds one by one on a Windows computer, and 0.26 seconds inside auto-check. `--remove` puts them back into the settings.
+
+They are listed under `scripts` in `~/.auto-check/config.json`. Add another tool to the `ai` list of a script, and that tool runs it too:
+
+```json
+{"when": "before_tool", "tools": "Bash|PowerShell", "run": "/home/you/hooks/gate.py", "ai": ["claude", "codex"]}
+```
+
+## Your own settings
+
+All of them are optional and live in `~/.auto-check`.
+
+- `config.json`:
+  - `"ffmpeg": "/path/to/ffmpeg"` for watch_video, when the system does not find it.
+  - `"off": ["even_layout"]` switches checks off.
+  - `"ignore": ["/drafts/"]` names folders whose files do not count.
+  - `"decisions": ["~/notes/decisions/*.md"]` names more files for remember. It always reads `DECISIONS.md` in the project, `~/.auto-check/decisions.md` and Claude Code's own notes for the project.
+  - `"long_dash": "fine"` lets long dashes pass.
+- `words.txt`: more words for plain_words, one regular expression on each line.
+- `jobs.json`: more jobs for right_skill, in the form of [jobs.json](jobs.json). A job is a skill and the signs that it is needed. `message` is looked for in what you write, `command` in shell commands, `files` in the names of changed files.
+
+## Your own check
+
+Put a Python file into `~/.auto-check/checks`. This one stops force pushes in every tool:
+
+```python
+import re
+
+WHEN = ["before_tool"]
+
+def check(e):
+    if e.tool == "shell" and re.search(r"\bgit\b.*\bpush\b.*(--force|\s-f\b)", e.command):
+        return "Do not force push. Push normally, or ask first."
+```
+
+`WHEN` holds one or more of `start`, `prompt`, `before_tool`, `after_tool` and `stop`. What `check` returns goes to the AI; nothing means all is well. At `before_tool` it also stops the command or the change, at `stop` it sends the AI back, and at `start` and `prompt` it is only added to what the AI reads. `e` holds:
+
+| Name | What it is |
+|---|---|
+| `prompt` | what the user wrote, at `prompt` |
+| `tool` | `shell`, `edit`, `look` (a browser or a picture), `skill`, `agent` or `other` |
+| `command`, `files`, `added` | the shell command, the files being changed, the new text in them |
+| `text` | the last message of the AI, at `stop` |
+| `turn` | the record since the user's message: `turn.prompt`, `turn.screens`, `turn.code`, `turn.changed("pattern")`, `turn.did("pattern")`, `turn.used("skill")`, `turn.done`; see [auto_record.py](auto_record.py) |
+| `busy` | true while something still runs in the background |
+| `state` | a place for this check to remember things during the chat |
+| `ai`, `cwd`, `raw` | the AI tool, the folder, the event as the tool sent it |
+
+To test a check, send it a made-up event. Set `AUTO_CHECK_HOME` to an empty folder with your file in its `checks` folder first, so that the test stays apart from your real chats:
+
+```
+echo '{"hook_event_name":"PreToolUse","session_id":"test","tool_name":"Bash","tool_input":{"command":"git push -f"}}' | python auto_check.py claude
+```
+
+At the end of a turn the event is `{"hook_event_name":"Stop","session_id":"test","last_assistant_message":"..."}`.
+
+## Good to know
+
+- **It is a reminder, not a guard.** A check that crashes is written to `~/.auto-check/log.jsonl` and lets the AI go on. Do not make it your only protection against something dangerous.
+- **It judges by words and file names.** Now and then it sends the AI back for nothing. The AI then says so in one line and stops. The log shows every time it did.
+- **A program that runs an AI for you,** such as `codex exec`, gets only the last message. There a send-back asks for the complete answer again. If auto-check does not notice that a program started the run, set `AUTO_CHECK_SCRIPTED=1` for it.
+- **It uses a little more of your limit.** A turn that is sent back is longer. Switch off what you do not need.
+- **auto-check sends nothing anywhere itself.** The earlier notes that remember finds go to your AI tool together with your message. It needs no account, and no network except to download the skills.
+- **Checks and listed scripts are programs** that run with your rights. Add only what you have read.
+
+## What has been tested
+
+- **On old chats:** 2,798 turn ends from two weeks of real work in Claude Code. The AI would have been sent back at 218 of them, 8 in 100. More than half of those were how_long. feature_map was not counted. Of 11 announced steps that keep_going found in an earlier run, 8 were real.
+- **Live on Windows:** Claude Code, OpenCode 2 with its server, and the Antigravity command line were each asked to make or name something. All three read the named skill or decision first, and were sent back at the end. In OpenCode, `opencode run` ends before the AI can go on, so there it only writes to the log.
+- **Only with made-up events:** Codex and Gemini CLI. The Antigravity app has not been tried.
+- **The automatic tests** pass on Windows. macOS and Linux have not been tried.
+
+License: [MIT](../../LICENSE).
