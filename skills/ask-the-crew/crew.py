@@ -13,10 +13,12 @@ companies behind the tools, so keep personal data, secrets and client names out 
 "away": {"codex": "2027-01-31"}}. Someone who is away is left out until that day, for example while a limit is full.
 """
 import argparse
+import contextlib
 import datetime
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -142,7 +144,7 @@ def ask(who, program, model, question, limit):
         if question.startswith("-"):
             question = "\n" + question  # or it is taken for an option
     # Files and not pipes: with a pipe, a tool that never reads its question or leaves a helper running outlasts the limit.
-    with (tempfile.TemporaryDirectory(prefix="crew-", ignore_cleanup_errors=True) as folder, tempfile.TemporaryFile() as asked,
+    with (empty_folder() as folder, tempfile.TemporaryFile() as asked,
           tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err):
         command, typed, more = ASK[who](program, model, question, Path(folder))
         asked.write(typed.encode("utf-8"))
@@ -162,6 +164,17 @@ def ask(who, program, model, question, limit):
     if run.returncode or not said:
         return None, f"exit {run.returncode}: {(problem or said)[-400:] or 'it said nothing'}"
     return said, None
+
+
+@contextlib.contextmanager
+def empty_folder():
+    """Goes away afterwards, or stays if a helper left behind still sits in it: Python 3.10 then loses the answer
+    in spite of ignore_cleanup_errors."""
+    folder = tempfile.mkdtemp(prefix="crew-")
+    try:
+        yield folder
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 def exchanged(text):
