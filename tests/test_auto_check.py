@@ -287,6 +287,14 @@ class OtherChecksTest(Case):
                 self.tool("Edit", file_path=path)
                 (self.assertIsNone if saved else self.assertIsNotNone)(self.stop("The buttons are blue."))
 
+    def test_a_path_with_spaces_in_a_command(self):
+        for path, saved in (("C:/me/notes/My README.md", False), ("C:/me/notes/My colours.md", True)):
+            with self.subTest(path):
+                self.only("remember")
+                self.says("never use red buttons again, " + path)
+                self.tool("Bash", command='python write.py "%s"' % path)
+                (self.assertIsNone if saved else self.assertIsNotNone)(self.stop("The buttons are blue."))
+
     def test_something_that_runs_needs_a_time(self):
         self.only("how_long")
         self.says("Render it.")
@@ -401,7 +409,10 @@ class VideoTest(Case):
         sheets = [line.strip() for line in said.splitlines() if line.strip().endswith(".jpg")]
         (self.home / "chat.jsonl").write_text("".join(json.dumps({"name": "Write", "input": {"file_path": s}}) + "\n" for s in sheets), encoding="utf-8")
         self.assertIn("did not look at", self.sends(path))
-        (self.home / "chat.jsonl").write_text("".join(json.dumps({"name": "Read", "input": {"file_path": s}}) + "\n" for s in sheets) + json.dumps({"picture": "A" * 13_000_000}) + "\n", encoding="utf-8")
+        opened = "".join(json.dumps({"id": "r%d" % i, "name": "Read", "input": {"file_path": s}}) + "\n" for i, s in enumerate(sheets))
+        (self.home / "chat.jsonl").write_text(opened + json.dumps({"tool_use_id": "r0", "is_error": True}) + "\n", encoding="utf-8")
+        self.assertIn("did not look at 1 of", self.sends(path), "a sheet that did not open was not seen")
+        (self.home / "chat.jsonl").write_text(opened + json.dumps({"picture": "A" * 13_000_000}) + "\n", encoding="utf-8")
         self.assertEqual(self.sends(path), "")
 
     def test_choppy_movement_goes_out_when_the_user_asked_for_it(self):
