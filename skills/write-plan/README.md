@@ -2,7 +2,7 @@
 
 Say "plan this" and your AI coding tool splits the job into small phases, writes the plan into your project and stops. It does not start the work.
 
-AI tools like to begin at once. In a job that touches ten files, you then find out at the end what was forgotten. This add-on makes the tool look first: what is in, what is out, which ways there are, what can go wrong and how each step will be proved. You say when the work starts.
+AI tools like to begin at once. In a job that touches ten files, you then find out at the end what was forgotten. This skill makes the tool look first: what is in, what is out, which ways there are, what can go wrong and how each step will be proved. You say when the work starts.
 
 > **You:** plan this: a plant should have several care tasks, such as water every 7 days and feed every 30. People already have a `plants.json`.
 >
@@ -20,7 +20,7 @@ AI tools like to begin at once. In a job that touches ten files, you then find o
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
-/plugin install write-plan@one-braincell-addons
+/plugin install write-plan@trust-issues
 ```
 
 Or copy the folder `skills/write-plan` into `~/.claude/skills`. Another tool: tell it to read the `SKILL.md`.

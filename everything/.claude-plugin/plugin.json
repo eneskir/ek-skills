@@ -1,9 +1,9 @@
 {
   "name": "everything",
-  "version": "1.0.1",
-  "description": "Installs all the One Braincell add-ons at once.",
+  "version": "1.1.0",
+  "description": "Installs all the Trust Issues skills at once.",
   "author": {
-    "name": "One Braincell"
+    "name": "Trust Issues"
   },
   "license": "MIT",
   "dependencies": [

@@ -24,7 +24,7 @@ You need Python 3.10 or newer, and Chrome, Edge, Brave or Chromium.
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows, and type:
 
 ```
-/plugin install attention-to-detail@one-braincell-addons
+/plugin install attention-to-detail@trust-issues
 ```
 
 Or copy the folder `skills/attention-to-detail` into `~/.claude/skills`.
@@ -56,7 +56,7 @@ It installs nothing. It opens the browser you already have, hidden, with an empt
 
 ## What has been tried
 
-Claude Code on Windows, on invented works with small slips put in on purpose, each with and without the add-on:
+Claude Code on Windows, on invented works with small slips put in on purpose, each with and without the skill:
 
 | Work | Slips | With it | Without it |
 |---|---|---|---|
@@ -69,10 +69,10 @@ Claude Code on Windows, on invented works with small slips put in on purpose, ea
 | Poster as a picture without its source, only checked | 6 | 6 found | not tried |
 | Order page, where the slips only show on the screen | 14 | 14 in seven of eight runs, 13 in one | 12, 12 and 13 in three runs |
 
-- When a slip is a number in the code, a good AI tool finds it without help. The difference shows where something only goes wrong on the screen: in all three runs without the add-on, a button that changes its width while it works was missed.
+- When a slip is a number in the code, a good AI tool finds it without help. The difference shows where something only goes wrong on the screen: in all three runs without the skill, a button that changes its width while it works was missed.
 - It takes longer: about four minutes for the order page, against a bit over two.
 - A smaller and cheaper model needs more help. On the order page it fixed only 6 of 14 at first. Since the program has `--tour`, it fixed 14, 10 and 10 in three runs and 7 of 11 on the settings screen in two. With two more checks in the program it fixed 12 in both of two more runs and left the logo, which disappears in the dark, as a question.
-- In 29 short requests, 15 of them with six other add-ons loaded, it started for the seven that were about details and stayed quiet for the rest.
+- In 29 short requests, 15 of them with six other skills loaded, it started for the seven that were about details and stayed quiet for the rest.
 - On a page in Turkish it answered in Turkish and also found the wrong language mark, which turns i into the wrong capital.
 - The program was also run on 14 pages made to trip it, such as one with a button that hangs the browser, and on six real screens. That showed 69 false alarms on a page that is dark by itself, buttons that were not pressed because they are not real buttons, and a missing style that nobody was told about. All three are fixed.
 - On one live site it only checked and found three places, all of them visible in the pictures.
