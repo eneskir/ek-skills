@@ -439,7 +439,8 @@ def show(page, port, folder, before):
     if old == new:
         print("The words on the screen did not change.")
     page.call("Page.bringToFront")  # a window that the page opened hides it, and a hidden page has no picture
-    name = folder / f"{len(list(folder.glob('[0-9][0-9][0-9].png'))) + 1:03}.png"
+    last = max((int(p.stem) for p in folder.glob("*.png") if p.stem.isdecimal()), default=0)
+    name = folder / f"{last + 1:03}.png"
     name.write_bytes(base64.b64decode(page.call("Page.captureScreenshot", format="png")["data"]))
     print(f"Picture: {name}")
     (folder / "last.json").write_text(json.dumps(now), encoding="utf-8")

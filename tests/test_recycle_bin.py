@@ -177,6 +177,14 @@ class RefusalTest(RecycleTest):
 class MoveTest(RecycleTest):
     """The steps around the move, with a bin in the temporary folder that writes records like the ones of Windows."""
 
+    def test_no_short_name(self):
+        top = self.make("top", ["long.txt"])
+        with (mock.patch.object(recycle, "LONGEST_PATH", len(top) + 2),
+              mock.patch.object(recycle.string, "ascii_lowercase", "a"),
+              mock.patch.object(os.path, "lexists", return_value=True),
+              self.assertRaises(OSError)):
+            recycle.shorten(top, mock.Mock())
+
     def setUp(self):
         super().setUp()
         self.bin = os.path.join(self.root, "bin")

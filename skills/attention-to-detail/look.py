@@ -519,9 +519,12 @@ def main(argv=None):
     if not (0 < given.times <= 40 and 0 < given.scale <= 4 and 0 < given.width <= 8000 and 0 < given.height <= 8000):
         parser.error("--times goes up to 40, --scale up to 4, --width and --height up to 8000")
 
-    names = [name for text in given.what for name in (sorted(glob.glob(text)) if re.search(r"[*?]", text) and "://" not in text else [text])]
-    if not names:
-        parser.error("no file matches")
+    names = []
+    for text in given.what:
+        matches = sorted(glob.glob(text)) if re.search(r"[*?]", text) and "://" not in text else [text]
+        if not matches:
+            parser.error(f"no file matches {text}")
+        names.extend(matches)
     files = [None if re.match(r"(?i)https?://", name) else Path(name).resolve() for name in names]
     missing = [name for name, file in zip(names, files) if file and not file.is_file()]
     if missing:

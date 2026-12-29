@@ -41,17 +41,18 @@ def scan_text(text):
 
 def only_a_picture(data):
     """A JPEG whose every segment is needed to draw it, with nothing behind its end."""
-    at = 2
+    at, picture = 2, False
     while data[:2] == b"\xff\xd8" and data[at:at + 1] == b"\xff":
         marker = data[at + 1:at + 2]
         if marker == b"\xd9":
-            return at + 2 == len(data)
+            return picture and at + 2 == len(data)
         size = int.from_bytes(data[at + 2:at + 4], "big")
-        if marker not in b"\xc0\xc2\xc4\xda\xdb\xdd" and not (marker == b"\xe0" and size == 16):
+        if marker not in b"\xc0\xc2\xc4\xda\xdb\xdd" and not (marker == b"\xe0" and size == 16 and data[at + 4:at + 9] == b"JFIF\0"):
             return False
         at += 2 + size
         if marker == b"\xda":  # the picture itself runs up to the next marker
             following = re.compile(rb"\xff[^\x00\xd0-\xd7]", re.S).search(data, at)
+            picture |= bool(following and following.start() > at)
             at = following.start() if following else len(data)
     return False
 

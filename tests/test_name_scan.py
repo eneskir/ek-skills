@@ -207,6 +207,12 @@ class NameTest(unittest.TestCase):
 
 
 class FailureTest(unittest.TestCase):
+    def test_missing_page(self):
+        with Net(None, None, None, answer({"error": {"code": "missingtitle"}}), pages={"word": "text"}):
+            code, text = run("word")
+        self.assertEqual(code, 2, text)
+        self.assertIn("NOT MEASURED", text)
+
     def test_a_failed_lookup_is_not_measured(self):
         busy = answer({"error": {"code": "cirrussearch-too-busy-error"}})
         for what, replies in {"refused": [answer({}, 403)], "broken": [answer({}, 500)] * 4,

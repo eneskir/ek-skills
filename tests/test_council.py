@@ -20,6 +20,12 @@ GOOD = {"strong": 9, "middle": 6, "weak": 3}
 
 
 class CouncilTest(unittest.TestCase):
+    def test_plain_file(self):
+        self.put(climb__work="middle")
+        (self.f / "climb/work.md").rename(self.f / "climb/work")
+        self.run_it("score")
+        self.assertIn("NOT BETTER", self.run_it("score"))
+
     def setUp(self):
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)

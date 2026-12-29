@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import look
@@ -23,9 +24,18 @@ def size(picture):
 
 
 class PartsTest(unittest.TestCase):
+    def test_missing_pattern(self):
+        with contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit):
+            look.main([str(PAGES / "clean.html"), str(PAGES / "*.nothing")])
+        self.assertIn("no file matches", said.getvalue())
+
     def test_frames_of_every_length(self):
         for length, head in ((5, 2), (125, 2), (126, 4), (70000, 10)):
             made = look.frame(b"x" * length)
+            self.assertEqual(made[0], 0x81)
+            self.assertEqual(made[1], 128 + {2: length, 4: 126, 10: 127}[head])
+            if head > 2:
+                self.assertEqual(int.from_bytes(made[2:head], "big"), length)
             mask, body = made[head:head + 4], made[head + 4:]
             self.assertEqual(bytes(b ^ mask[i % 4] for i, b in enumerate(body)), b"x" * length)
 

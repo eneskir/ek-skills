@@ -182,6 +182,16 @@ class DiffTest(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("git"), "git is not installed")
 class RepositoryTest(unittest.TestCase):
+    def test_binary_notice(self):
+        self.write({"notes.txt": TOKEN.encode("utf-16")})
+        git = scan.git
+
+        def translated(*args, **kwargs):
+            return git(*args, **kwargs).replace(b"Binary files ", b"Binaerdateien ")
+
+        with mock.patch.object(scan, "git", translated):
+            self.assertIn("secret: GitHub token", self.run_scan()[1])
+
     @classmethod
     def setUpClass(cls):
         temporary = tempfile.TemporaryDirectory()

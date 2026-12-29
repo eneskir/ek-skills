@@ -358,9 +358,9 @@ def shorten(top, log):
                 old = folder + "\\" + names[at]
                 ending = "" if os.path.isdir(RAW + old) else os.path.splitext(names[at])[1]
                 letters = ("".join(two) for size in (1, 2, 3) for two in itertools.product(string.ascii_lowercase, repeat=size))
-                new = next(folder + "\\" + short + ending for short in letters
-                           if not os.path.lexists(RAW + folder + "\\" + short + ending))
-                if units(new) < units(old):
+                choices = (folder + "\\" + short + ending for short in letters)
+                new = next((path for path in choices if not os.path.lexists(RAW + path)), None)
+                if new and units(new) < units(old):
                     break
             else:
                 raise OSError("no name inside can be made shorter")

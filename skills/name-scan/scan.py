@@ -235,11 +235,11 @@ class Wiktionary(Site):
             raise Failed("the search gave no result list") from error
 
     def meanings(self, title):
-        """Every meaning on a page, or None when there is no such page."""
+        """Every meaning on a page that the dictionary listed."""
         answer = self.api(action="parse", page=title, prop="text", redirects="1", disableeditsection="1", disabletoc="1",
                           disablelimitreport="1")
         if "error" in answer:
-            return None
+            raise Failed("page missing")
         try:
             return read_page(str(answer["parse"]["title"]), answer["parse"]["text"])
         except (AttributeError, KeyError, TypeError) as error:

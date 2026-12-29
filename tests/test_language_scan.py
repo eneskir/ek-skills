@@ -18,6 +18,9 @@ GOOD = {"id": "1", "where": "card", "text": "Draw it as if it is late for work",
 
 
 class CheckTest(unittest.TestCase):
+    def test_boolean(self):
+        self.assertEqual(self.run_check([GOOD], [GOOD["text"], {"text": False}])[0], 2)
+
     def run_check(self, record, texts=None):
         with tempfile.TemporaryDirectory() as folder:
             paths = []

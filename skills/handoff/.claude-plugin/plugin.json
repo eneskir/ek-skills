@@ -1,6 +1,6 @@
 {
   "name": "handoff",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Hands a project over between AI coding tools: wrap up in one, continue in another.",
   "author": {
     "name": "EK Skills"
