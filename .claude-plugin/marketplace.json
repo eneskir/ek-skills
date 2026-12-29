@@ -42,8 +42,13 @@
     },
     {
       "name": "ask-the-crew",
-      "description": "Asks all the AI tools on your computer the same question at once and brings back their answers or votes.",
+      "description": "Asks AI tools the same question or runs a council where each makes a version and scores the others without names.",
       "source": "./skills/ask-the-crew"
+    },
+    {
+      "name": "hill-climb",
+      "description": "Improves one piece of work over at most three rounds, keeping the best version. Say \"hill climb\".",
+      "source": "./skills/hill-climb"
     },
     {
       "name": "persona-test",

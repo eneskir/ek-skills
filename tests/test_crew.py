@@ -174,6 +174,17 @@ class LockTest(unittest.TestCase):
             self.assertIn("OPENCODE_CONFIG_DIR", env)
             self.assertNotIn("--auto", command)
 
+    def test_only_codex_gets_attachments_and_its_tools_stay_closed(self):
+        files = [Path("one.png"), Path("two.png")]
+        with mock.patch.object(subprocess, "Popen", side_effect=OSError("stop")) as start:
+            for who in crew.ASK:
+                crew.ask(who, "tool", "model", "question", 5, files)
+        self.assertEqual(start.call_count, 1)
+        command = start.call_args.args[0]
+        self.assertEqual(command[-5:], ["-i", str(files[0].resolve()), "-i", str(files[1].resolve()), "-"])
+        self.assertIn("features.view_image=false", command)
+        self.assertIn("features.shell_tool=false", command)
+
     def test_a_question_is_never_taken_for_an_option(self):
         seen = []
         with mock.patch.dict(crew.ASK, {}), mock.patch.object(crew.subprocess, "Popen", side_effect=lambda command, **_: seen.append(command) or 1 / 0):
