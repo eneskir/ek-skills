@@ -2,7 +2,7 @@
 
 Ask "why is this here?" and your AI coding tool looks for the reason in the history, issues and documents of your project, and names the source. Ask "how does this work?" and it explains the thing in plain words, from small to large.
 
-An AI tool can invent a sensible reason for any piece of code. You believe it and delete something that was still needed. This add-on makes the tool separate four things: what somebody wrote down, what several traces point to, what is only a guess, and what nobody knows.
+An AI tool can invent a sensible reason for any piece of code. You believe it and delete something that was still needed. This skill makes the tool separate four things: what somebody wrote down, what several traces point to, what is only a guess, and what nobody knows.
 
 > **You:** why do we wait 11 seconds here?
 >
@@ -17,7 +17,7 @@ An AI tool can invent a sensible reason for any piece of code. You believe it an
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
-/plugin install why-how@one-braincell-addons
+/plugin install why-how@trust-issues
 ```
 
 Or copy the folder `skills/why-how` into `~/.claude/skills`. Another tool: tell it to read the `SKILL.md`.

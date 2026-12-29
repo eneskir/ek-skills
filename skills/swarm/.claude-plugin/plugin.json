@@ -2,7 +2,7 @@
   "name": "swarm",
   "version": "1.0.1",
   "description": "Splits one big job into independent parts, gives each to its own subagent at the same time, then joins, tests and reports once. Say \"swarm it\".",
-  "author": {"name": "One Braincell"},
+  "author": {"name": "Trust Issues"},
   "license": "MIT",
   "keywords": ["subagents", "parallel", "swarm", "orchestration"]
 }

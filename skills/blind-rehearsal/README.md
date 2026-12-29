@@ -11,7 +11,7 @@ You wrote the handover, the brief or the instructions, so you cannot see what is
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
-/plugin install blind-rehearsal@one-braincell-addons
+/plugin install blind-rehearsal@trust-issues
 ```
 
 Or copy the folder `skills/blind-rehearsal` into `~/.claude/skills`. Another tool: tell it to read the `SKILL.md`. The tool must be able to open subagents; without them, start a new chat in an empty folder by hand and give it the package.

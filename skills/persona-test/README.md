@@ -15,7 +15,7 @@ Then your AI tool repeats every finding itself, drops the ones that are not real
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows, and type:
 
 ```
-/plugin install persona-test@one-braincell-addons
+/plugin install persona-test@trust-issues
 ```
 
 Or copy the folder `skills/persona-test` into `~/.claude/skills`.
@@ -49,7 +49,7 @@ Claude Code on Windows, with invented products:
 
 `use.py` was also run on pages made to trip it, such as one that hangs, one that asks something between two steps and one with links to a live site. The faults this showed are fixed, except that a question in a second window can still hold up the round. It cannot pick a file for an upload, and it stays in the first window when a page opens another.
 
-In the first two rounds no file was changed. The way of working is older than this add-on: it was used by hand on several apps and sites before. Programs with windows of their own, other AI tools, macOS and Linux have not been tried with this version.
+In the first two rounds no file was changed. The way of working is older than this skill: it was used by hand on several apps and sites before. Programs with windows of their own, other AI tools, macOS and Linux have not been tried with this version.
 
 ## Tests
 

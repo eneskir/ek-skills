@@ -13,7 +13,7 @@ It is plain text: one file that your AI tool reads. No program runs.
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows, and type:
 
 ```
-/plugin install afk-mode@one-braincell-addons
+/plugin install afk-mode@trust-issues
 ```
 
 Or copy the folder `skills/afk-mode` into `~/.claude/skills`.

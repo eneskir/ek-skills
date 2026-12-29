@@ -17,7 +17,7 @@ What it finds is printed masked, as `[***]`. The word or key itself is not in th
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
-/plugin install commit-scan@one-braincell-addons
+/plugin install commit-scan@trust-issues
 ```
 
 Or copy the folder `skills/commit-scan` into `~/.claude/skills`. Another tool: tell it to read the `SKILL.md`.

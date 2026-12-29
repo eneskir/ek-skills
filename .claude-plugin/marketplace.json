@@ -1,13 +1,13 @@
 {
-  "name": "one-braincell-addons",
+  "name": "trust-issues",
   "description": "Small tools for people who work with AI coding tools. Each one works alone.",
   "owner": {
-    "name": "One Braincell"
+    "name": "Trust Issues"
   },
   "plugins": [
     {
       "name": "everything",
-      "description": "Installs all the add-ons of this list at once.",
+      "description": "Installs all the skills of this list at once.",
       "source": "./everything"
     },
     {

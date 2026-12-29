@@ -13,7 +13,7 @@ Say "swarm it" and your AI coding tool stops doing a big job piece by piece. It 
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
-/plugin install swarm@one-braincell-addons
+/plugin install swarm@trust-issues
 ```
 
 Or copy the folder `skills/swarm` into `~/.claude/skills`. Another tool: tell it to read the `SKILL.md`. The tool must be able to open subagents.

@@ -276,7 +276,7 @@ class RequestTest(unittest.TestCase):
             with self.assertRaises(OSError):
                 scan.fetch(scan.WIKTIONARY)
         sent = dict(urlopen.call_args.args[0].header_items())
-        self.assertRegex(sent["User-agent"], r"^one-braincell-name-scan/[^ ]+ Python-urllib/[^ ]+$")
+        self.assertRegex(sent["User-agent"], r"^trust-issues-name-scan/[^ ]+ Python-urllib/[^ ]+$")
         self.assertEqual(sent["Accept-encoding"], "gzip")
 
     def test_an_answer_that_cannot_be_unpacked_is_no_answer(self):
