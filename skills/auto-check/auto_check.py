@@ -195,7 +195,23 @@ def look(e):
             reasons += [(Path(entry["run"]).name, reason)] if reason else []
             texts += [said] if said else []
             errors += ["%s: %s" % (entry["run"], error)] if error else []
-    notes = HOME / "state" / ("%s-%s.jsonl" % (e.ai, hashlib.sha1(e.session.encode()).hexdigest()[:16]))
+    place = HOME / "state" / ("%s-%s.json" % (e.ai, hashlib.sha1(e.session.encode()).hexdigest()[:16]))
+    place.parent.mkdir(parents=True, exist_ok=True)
+    # Hold one chat's lock from reading its state through saving it. Closing releases it.
+    lock = place.with_suffix(".lock")
+    with lock.open("a+b") as f:
+        lock.touch()
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(f.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX)
+        return checks(e, place, reasons, texts, errors)
+
+
+def checks(e, place, reasons, texts, errors):
+    notes = place.with_suffix(".jsonl")
     if e.when == "prompt" and e.ai == "antigravity" and record.Turn(notes, e).prompt == e.prompt[:4000]:
         return reasons, texts, errors  # it asks before each call of the model, not only once for each message
     if e.when in ("prompt", "before_tool"):
@@ -204,7 +220,6 @@ def look(e):
         record.close(notes, e)
         return reasons, texts, errors
     e.home, e.turn = HOME, record.Turn(notes, e) if e.when in ("prompt", "stop", "before_tool") else None
-    place = HOME / "state" / ("%s-%s.json" % (e.ai, hashlib.sha1(e.session.encode()).hexdigest()[:16]))
     states = read_json(place, {})
     before = json.dumps(states, sort_keys=True)
     for path in sorted([*(HERE / "checks").glob("*.py"), *(HOME / "checks").glob("*.py")], key=lambda p: p.name):
@@ -216,12 +231,18 @@ def look(e):
                 e.state = states.setdefault(path.stem, {})
                 reason = module.check(e)
                 if reason:
-                    texts.append(reason) if e.when in ("prompt", "start") else reasons.append((path.stem, reason))
+                    if e.when in ("prompt", "start"):
+                        texts.append(reason)
+                        log(ai=e.ai, when=e.when, by=path.stem, added=True)
+                    else:
+                        reasons.append((path.stem, reason))
         except Exception as problem:
             errors.append("%s: %s: %s" % (path.name, type(problem).__name__, problem))
     states = {k: v for k, v in states.items() if v}
     if json.dumps(states, sort_keys=True) != before:
         write_json(place, states)
+    elif states and e.when == "prompt":
+        place.touch()
     if e.when == "stop" and not reasons and e.turn.finished:
         record.close(notes, e)
     if e.when == "stop" and (HOME / "state").exists():
@@ -295,29 +316,32 @@ def answer(ai, when, reasons, texts, errors, whole=False):
 
 def report(days):
     """How often each check stepped in, the loudest first, and why it exists: the first line of its file."""
-    since, times, last, errors = time.strftime("%Y-%m-%d", time.localtime(time.time() - days * 86400)), {}, {}, 0
+    since = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() - days * 86400))
+    times, last, errors = {}, {}, 0
     try:
-        rows = (HOME / "log.jsonl").read_text(encoding="utf-8").splitlines()
+        rows = (HOME / "log.jsonl").open(encoding="utf-8", errors="replace")
     except OSError:
-        rows = []
-    for row in rows:
-        try:
-            row = json.loads(row)
-        except ValueError:
-            continue
-        if row.get("time", "") < since:
-            continue
-        if "sent_back" in row:
-            by = row.get("by") or "(from before checks were named)"
-            times[by], last[by] = times.get(by, 0) + 1, row["sent_back"]
-        errors += "error" in row
+        rows = io.StringIO()
+    with rows:
+        for row in rows:
+            try:
+                row = json.loads(row)
+            except ValueError:
+                continue
+            if row.get("time", "") < since:
+                continue
+            if "sent_back" in row or row.get("added"):
+                by = row.get("by") or "(from before checks were named)"
+                times[by] = times.get(by, 0) + 1
+                last[by] = row.get("sent_back") or "added instructions"
+            errors += "error" in row
     why = {}
     for path in [*(HERE / "checks").glob("*.py"), *(HOME / "checks").glob("*.py")]:
         try:
             why[path.stem] = (ast.get_docstring(ast.parse(path.read_text(encoding="utf-8-sig"))) or "NO REASON GIVEN: write one, or drop the check").splitlines()[0]
         except (OSError, SyntaxError) as problem:
             why[path.stem] = "cannot be read: %s" % problem
-    lines = ["Sent back in the last %d days, the loudest first:" % days]
+    lines = ["Checks that stepped in during the last %d days, the loudest first:" % days]
     for by, n in sorted(times.items(), key=lambda x: -x[1]):
         lines += ["%5d  %s%s" % (n, by, "" if by.startswith("(") else ": " + why.get(by, "one of your own scripts")), "       last: %s" % " ".join(last[by].split())[:140]]
     quiet = sorted(set(why) - set(times))
