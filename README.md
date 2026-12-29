@@ -62,7 +62,7 @@ To take only one, put its name in place of `everything`:
 
 | Skill | What it does |
 |---|---|
-| [auto-check](skills/auto-check) | Watches what the AI really did and sends it back when it stops early, did not try its work, skipped a skill or forgot what you decided. Ten checks, and it can give all these skills to every AI tool you have. |
+| [auto-check](skills/auto-check) | Watches what the AI really did and sends it back when it stops early, did not try its work, skipped a skill or forgot what you decided. Twelve checks, and it can give all these skills to every AI tool you have. |
 | [recycle-bin](skills/recycle-bin) | On Windows, moves what you wanted deleted to the Recycle Bin and proves that it arrived there. |
 | [commit-scan](skills/commit-scan) | Looks for private names, email addresses and secret keys right before every commit. |
 | [why-how](skills/why-how) | Finds out why something in your project is the way it is, or explains how it works in plain words. |

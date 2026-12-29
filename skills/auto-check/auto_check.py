@@ -2,6 +2,7 @@
 before and after a tool, and at the end of a turn.
 
     python auto_check.py <claude|codex|gemini|antigravity|opencode>      (the tool sends the event on standard input)
+    python auto_check.py --report [days]      how often each check stepped in, and why it exists
 
 It turns the event into one common form, runs only the checks that belong to that moment and answers in the way that tool understands.
 Checks are small files: checks/*.py here and ~/.auto-check/checks/*.py (yours). A check has WHEN, a list of moments, and check(e), which
@@ -10,6 +11,7 @@ Between the message and the end it keeps a record of the turn, which the checks 
 At the end of a turn the AI is sent back once at most, with everything that was found in one list.
 A check that crashes is written to the log and never stops the AI.
 """
+import ast
 import contextlib
 import hashlib
 import importlib.util
@@ -184,13 +186,13 @@ def wanted(entry, e):
 
 
 def look(e):
-    """Runs what belongs to this moment. Gives the reasons to block, texts to pass on and errors."""
+    """Runs what belongs to this moment. Gives the reasons to block with the name of their check, texts to pass on and errors."""
     e.config = read_json(HOME / "config.json", {})
     reasons, texts, errors = [], [], []
     for entry in e.config.get("scripts", []):
         if wanted(entry, e):
             reason, said, error = run_script(entry, e)
-            reasons += [reason] if reason else []
+            reasons += [(Path(entry["run"]).name, reason)] if reason else []
             texts += [said] if said else []
             errors += ["%s: %s" % (entry["run"], error)] if error else []
     notes = HOME / "state" / ("%s-%s.jsonl" % (e.ai, hashlib.sha1(e.session.encode()).hexdigest()[:16]))
@@ -213,7 +215,8 @@ def look(e):
             if e.when in module.WHEN:
                 e.state = states.setdefault(path.stem, {})
                 reason = module.check(e)
-                (texts if e.when in ("prompt", "start") else reasons).extend([reason] if reason else [])
+                if reason:
+                    texts.append(reason) if e.when in ("prompt", "start") else reasons.append((path.stem, reason))
         except Exception as problem:
             errors.append("%s: %s: %s" % (path.name, type(problem).__name__, problem))
     states = {k: v for k, v in states.items() if v}
@@ -290,10 +293,45 @@ def answer(ai, when, reasons, texts, errors, whole=False):
     return joined(texts, "SessionStart" if when == "start" else None), "", 0
 
 
+def report(days):
+    """How often each check stepped in, the loudest first, and why it exists: the first line of its file."""
+    since, times, last, errors = time.strftime("%Y-%m-%d", time.localtime(time.time() - days * 86400)), {}, {}, 0
+    try:
+        rows = (HOME / "log.jsonl").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        rows = []
+    for row in rows:
+        try:
+            row = json.loads(row)
+        except ValueError:
+            continue
+        if row.get("time", "") < since:
+            continue
+        if "sent_back" in row:
+            by = row.get("by") or "(from before checks were named)"
+            times[by], last[by] = times.get(by, 0) + 1, row["sent_back"]
+        errors += "error" in row
+    why = {}
+    for path in [*(HERE / "checks").glob("*.py"), *(HOME / "checks").glob("*.py")]:
+        try:
+            why[path.stem] = (ast.get_docstring(ast.parse(path.read_text(encoding="utf-8-sig"))) or "NO REASON GIVEN: write one, or drop the check").splitlines()[0]
+        except (OSError, SyntaxError) as problem:
+            why[path.stem] = "cannot be read: %s" % problem
+    lines = ["Sent back in the last %d days, the loudest first:" % days]
+    for by, n in sorted(times.items(), key=lambda x: -x[1]):
+        lines += ["%5d  %s%s" % (n, by, "" if by.startswith("(") else ": " + why.get(by, "one of your own scripts")), "       last: %s" % " ".join(last[by].split())[:140]]
+    quiet = sorted(set(why) - set(times))
+    lines += ["    0  %s: %s" % (by, why[by]) for by in quiet]
+    return "\n".join([*lines, "Errors in checks: %d" % errors])
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
     ai = sys.argv[1] if len(sys.argv) > 1 else "claude"
+    if ai == "--report":
+        print(report(int(sys.argv[2]) if len(sys.argv) > 2 else 30))
+        return 0
     try:
         raw = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
         e = common(ai, raw)
@@ -302,11 +340,11 @@ def main():
         log(ai=ai, error="%s: %s" % (type(problem).__name__, problem))
         print("{}" if ai in ("antigravity", "opencode") else "", end="")
         return 0
-    for r in reasons:
-        log(ai=ai, when=e.when, session=e.session, folder=e.cwd, sent_back=r[:300])
+    for by, r in reasons:
+        log(ai=ai, when=e.when, session=e.session, folder=e.cwd, by=by, sent_back=r[:300])
     for r in errors:
         log(ai=ai, when=e.when, error=r[:500])
-    out, err, code = answer(ai, e.when, reasons, texts, errors, e.scripted)
+    out, err, code = answer(ai, e.when, [r for _, r in reasons], texts, errors, e.scripted)
     print(out, end="")
     print(err, end="", file=sys.stderr)
     return code
