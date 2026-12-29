@@ -4,7 +4,7 @@ Looks up what a name already means in other languages, before you choose it.
 
 You ask your AI tool for a product name and it says "Mist, fresh and light". It does not tell you that "Mist" is the German word for manure. This skill makes the AI look up every candidate in [Wiktionary](https://en.wiktionary.org), a free dictionary that explains words of very many languages in English, before it shows you the list.
 
-Each name is looked up as written, in lower case, joined (`Concert A` as `concerta`), with accents, word by word, and as the Latin spelling of a word in another script, such as Greek, Russian or Japanese. The AI then adds which names sound like a bad word to it. These remarks are marked as guesses.
+Each name is looked up as written, in lower case, joined (`Concert A` as `concerta`), with accents, word by word for parts longer than two letters or digits, and as the Latin spelling of a word in another script, such as Greek, Russian or Japanese. The AI then adds which names sound like a bad word to it. These remarks are marked as guesses.
 
 ## Set up
 

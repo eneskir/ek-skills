@@ -4,7 +4,7 @@ Record: a JSON list, one object per text:
     id, where, text, lang, intended, reading, result
     result is ok, fixed (needs `was`) or kept (needs `why`).
 --texts: the texts as they are now, a JSON list of strings or of objects with a
-`text` field. Every one of them must be in the record, letter for letter.
+`text` field. Every one of them must be in the record, with spaces and line breaks counted as one space.
 
 Exit: 0 all read and closed, 1 something is open, 2 could not be checked.
 

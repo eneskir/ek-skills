@@ -38,7 +38,7 @@ A refusal is an answer. Never delete the item with another command instead.
 | The script says | What to do |
 |---|---|
 | credential files by name | Show the names, never the content. If the user still wants it moved, add `--allow-credentials`. |
-| holds a link | Ask the user what the link is for. To remove only a folder link, use Python: `os.rmdir` on the link. Its target stays. Then run again. |
+| holds a link | Show the link and ask the user what to keep. Leave the link and its target alone. |
 | a path inside is too long | Windows would delete it for good. With the user's yes, add `--shorten-names --log FILE`. The script then shortens long names inside. Say that a restored folder comes back with the short names and that the log holds the old ones. |
 | a name that Windows cannot move | The name ends with a dot or a space, or is reserved, such as `nul`. With the user's yes, rename it with `os.rename` and paths that begin with `\\?\`. Write this into a small Python file, since shells change backslashes. |
 | no room in the bin | Only the user empties the bin. |
@@ -51,7 +51,7 @@ A refusal is an answer. Never delete the item with another command instead.
 The script also refuses whole drives, the folders of Windows and of installed programs, home folders, folders such as Documents and Desktop themselves, a `.git` folder alone, and network or removable drives.
 
 ## Keep list
-The user can protect more places in the text file `~/.recycle-bin-keep.txt`: one full path per line, without `*`. `#` at the start or after a space begins a comment. The plan names every line whose path does not exist: show it to the user. The script never moves a path on the list. It also never moves an item inside that path or a folder that holds it. Add a line when the user says that something must never be deleted.
+The user can protect more places in the text file `~/.recycle-bin-keep.txt`: one full path per line, without `*`. `#` at the start begins a comment. After a space it begins a comment unless the whole line names an existing path. The plan names every line whose path does not exist: show it to the user. The script never moves a path on the list. It also never moves an item inside that path or a folder that holds it. Add a line when the user says that something must never be deleted.
 
 ## Before you remove a whole project
 Check for commits that were never pushed and for files that git ignores, such as databases and settings. They exist only in this folder.

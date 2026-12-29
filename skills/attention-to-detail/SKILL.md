@@ -20,7 +20,7 @@ Then list what you are going to look at: every screen or piece, in every state i
 
 The eye misses 2 pixels, a number does not. Beside this file is `look.py`. It uses the browser that is already on the computer, hidden:
 
-**For a page, always start with this one.** It takes about half a minute and does what is easily forgotten: narrow windows, the keyboard, the pointer, every button pressed once, dark and light.
+**For a page, always start with this one.** It takes about half a minute and does what is easily forgotten: narrow windows, focus and the pointer for up to 30 kinds of controls, and up to 30 button presses on local files. Run it again with `--dark` to check the dark setting.
 
 `python <this folder>/look.py <page or address> --measure --tour`
 

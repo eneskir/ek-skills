@@ -42,7 +42,7 @@ The script sends the names to en.wiktionary.org, a site of the Wikimedia Foundat
    - what kind of name it is: a real word (language, meaning), built from a word (which one), or made up;
    - what was found, with the language;
    - your guesses, marked as guesses;
-   - without a meaning, the words "nothing found" or "not measured". They are different: "nothing found" means every lookup was answered and no page held the name; "not measured" means an answer is missing.
+   - without a meaning, the words "nothing found" or "not measured". They are different: "nothing found" means every lookup was answered and nothing matched in the results compared; "not measured" means an answer is missing.
 
    Name the dropped candidates in one line with the reason, so that nobody proposes them again.
 

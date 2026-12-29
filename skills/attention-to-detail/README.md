@@ -46,11 +46,11 @@ Not in the middle: 1
   #share "Share": what is inside sits 2.99 to the right
 ```
 
-With `--tour` it also opens the page in narrow windows, reaches every control with the keyboard and the pointer and presses every button once. It presses buttons only in a page that is a file on your computer and cuts the network off meanwhile, so that nothing real is sent, saved or deleted.
+With `--tour` it also opens the page in narrow windows and checks focus and the pointer for up to 30 kinds of controls. On a local file it also tries up to 30 buttons with the page offline. Earlier steps, including `--do`, can still use the network.
 
 It also enlarges a part (`--zoom ".toolbar" --grid`), lists what moves when you press something (`--do "click:#save" --moved`) and shows icons at several screen scales (`look.py icons/*.svg`). `python look.py --help` lists everything.
 
-It installs nothing. It opens the browser you already have, hidden, with an empty profile that is deleted afterwards, so it does not see your sign-ins. It only opens the page you name.
+It installs nothing. It opens the browser you already have, hidden, with an empty profile that is deleted afterwards, so it does not see your sign-ins.
 
 **What it cannot see:** pages behind a sign-in, and design files that are not web pages or pictures. For those the AI tool uses its own browser or the design tool.
 

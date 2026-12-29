@@ -1,6 +1,7 @@
 """The commands in the sample project's README work as written and show what it says."""
 
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -19,15 +20,17 @@ class ExampleTest(unittest.TestCase):
             shutil.copytree(ROOT / "core", copy / "core", ignore=shutil.ignore_patterns("__pycache__"))
             project = Path(shutil.copytree(ROOT / "examples" / "try-it", copy / "examples" / "try-it"))
             text = (project / "README.md").read_text(encoding="utf-8")
-            first, second, third = ([line.split(" ", 1)[1] for line in block.splitlines()]
-                                    for block in re.findall(r"```\n(.*?)\n```", text, re.S))
+            first, second, third = (block.splitlines() for block in re.findall(r"```\n(.*?)\n```", text, re.S))
 
             def run(line):
-                result = subprocess.run(f'"{sys.executable}" -B {line}', shell=True, cwd=project, capture_output=True,
+                command, *args = shlex.split(line)
+                self.assertEqual(command, "python")
+                result = subprocess.run([sys.executable, "-B", *args], cwd=project, capture_output=True,
                                         text=True, encoding="utf-8")
                 self.assertEqual(result.returncode, 0, f"{line}\n{result.stderr}")
                 return result.stdout
 
+            self.assertEqual((len(second), len(third)), (1, 1))
             for line in first:
                 run(line)
             out = run(second[0])

@@ -95,7 +95,7 @@ Optional: a file `.crew.json` in your user folder. Every part of it can be left 
 
 - `programs`: the full path of a tool that is not found by itself. On Windows, Antigravity and OpenCode need the real program here if yours starts through a `.cmd` file, because such a file could run parts of the question as commands.
 - `models`: another model. Free models come and go, so this is the first place to look when one stops answering.
-- `away`: leave someone out until that day, for example while its limit is full.
+- `away`: leave someone out until that day, for example while its limit is full. Naming them with `--only` asks them anyway.
 
 ## What has been tried
 

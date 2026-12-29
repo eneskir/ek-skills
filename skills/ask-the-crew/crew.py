@@ -10,7 +10,7 @@ Ideas only: everyone runs in an empty folder, with the tool's own permissions cl
 companies behind the tools, so keep personal data, secrets and client names out of it.
 
 .crew.json in the user's folder is optional: {"programs": {"codex": "<full path>"}, "models": {"claude": "haiku"},
-"away": {"codex": "2027-01-31"}}. Someone who is away is left out until that day, for example while a limit is full.
+"away": {"codex": "2027-01-31"}}. Someone who is away is left out until that day unless named with --only.
 """
 import argparse
 import contextlib

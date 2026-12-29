@@ -10,7 +10,7 @@ description: Keeps where a project stands, so that another AI tool or a new chat
 | The user says | Run | Then |
 |---|---|---|
 | "set up handoff for this project" | `handoff init <project folder>` | Say that "wrap up" and "continue" work here now. For a second tool, follow "Set it up" in [README.md](README.md). |
-| "continue" | `handoff start` | Check the note against the files and go on from it. If it refuses, do what it says. |
+| "continue" | `handoff start` | If it refuses, stop and follow its message. If no session was detected, follow "Other tools" in [README.md](README.md) and run `start` with a session ID first. If another session holds the lease, stop unless the user asked to take over. Check the note against the files before continuing. |
 | "where are we?" | `handoff status --brief` | Tell the user what it says. |
 | "wrap up" | `handoff wrap "<where things stand>"` | |
 
