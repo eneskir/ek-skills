@@ -1,9 +1,11 @@
 ---
 name: ask-the-crew
-description: Asks all the other AI tools on this computer (Codex, Claude Code, Antigravity, OpenCode) the same question at once and brings back their ideas or votes. Use it when the user says "ask the crew", "ask everybody" or "ask the other AIs". For ideas and votes only, never for work.
+description: Asks all the other AI tools on this computer (Codex, Claude Code, Antigravity, OpenCode) the same question at once and brings back their ideas or votes. Use it when the user says "ask the crew", "ask everybody" or "ask the other AIs". For "make a council" or "council" on any task, have each tool make a version and score the others without names.
 ---
 
 # Ask the crew
+
+For "make a council" or "council", follow [council.md](council.md) instead of the steps below.
 
 1. **Write the question** to a text file. The others see only this text: no files, no web, no pictures. Say what the thing is, who it is for, what you ask, the form of the answer and a word limit. Describe a picture in words.
 2. **Keep private things out.** The text goes to several companies: no personal data, secrets, client names or text from the user's memory or notes.

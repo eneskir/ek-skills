@@ -1,0 +1,14 @@
+{
+  "name": "hill-climb",
+  "version": "1.0.0",
+  "description": "Improves one piece of work over at most three rounds, keeping the best version. Say \"hill climb\".",
+  "author": {
+    "name": "EK Skills"
+  },
+  "license": "MIT",
+  "keywords": [
+    "revision",
+    "review",
+    "scoring"
+  ]
+}

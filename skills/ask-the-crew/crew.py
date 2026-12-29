@@ -136,7 +136,7 @@ def written(file):
     return re.sub(r"\x1b\[[0-9;]*m", "", file.read().decode("utf-8", "replace")).replace("\r\n", "\n").strip()
 
 
-def ask(who, program, model, question, limit):
+def ask(who, program, model, question, limit, pictures=()):
     """(answer, None) or (None, why there is none)."""
     if ASK[who] in IN_ARGUMENT:
         if len(question) > MAX_ARGUMENT:
@@ -147,6 +147,10 @@ def ask(who, program, model, question, limit):
     with (empty_folder() as folder, tempfile.TemporaryFile() as asked,
           tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err):
         command, typed, more = ASK[who](program, model, question, Path(folder))
+        if pictures:
+            if who != "codex":
+                return None, "give this judge the pictures by hand"
+            command[-1:-1] = [part for picture in pictures for part in ("-i", str(picture.resolve()))]
         asked.write(typed.encode("utf-8"))
         asked.seek(0)
         try:
@@ -203,13 +207,17 @@ def verdict(first, second):
     return f"{first or second}, one vote only" if first or second else "no vote"
 
 
+def options(parser):
+    parser.add_argument("--only", action="append", default=[], choices=list(ASK))
+    parser.add_argument("--without", action="append", default=[], choices=list(ASK), help="for example the one that asks")
+    parser.add_argument("--limit", type=int, default=240, help="seconds to wait for an answer")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Ask every installed AI tool the same question.")
     parser.add_argument("question", type=Path, nargs="?", help="a text file; the tools see nothing else")
     parser.add_argument("--swap", action="store_true", help="ask again with the lines X: and Y: exchanged")
-    parser.add_argument("--only", action="append", default=[], choices=list(ASK))
-    parser.add_argument("--without", action="append", default=[], choices=list(ASK), help="for example the one that asks")
-    parser.add_argument("--limit", type=int, default=240, help="seconds to wait for an answer")
+    options(parser)
     parser.add_argument("--list", action="store_true", help="say who would be asked, and ask nobody")
     given = parser.parse_args(argv)
     if not 0 < given.limit <= 86400:

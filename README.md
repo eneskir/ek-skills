@@ -2,7 +2,7 @@
 
 Enes Kır's skills for Claude Code, Codex and other AI coding tools.
 
-Your AI says it is done. Is it? These 16 skills make an AI try its work before it calls it done, check designs and texts, ask other AIs and keep working while you are away. Take one, or take them all. Each one works alone.
+Your AI says it is done. Is it? These 17 skills make an AI try its work before it calls it done, check designs and texts, ask other AIs and keep working while you are away. Take one, or take them all. Each one works alone.
 
 ## Install
 
@@ -46,7 +46,8 @@ To take only one, put its name in place of `everything`:
 | Skill | What it does |
 |---|---|
 | [go-wild](skills/go-wild) | Say "go wild" and it checks your whole project, whatever it is, proves what it finds and fixes what is safe. |
-| [ask-the-crew](skills/ask-the-crew) | Say "ask the crew" and all the AI tools on your computer answer the same question at once. |
+| [ask-the-crew](skills/ask-the-crew) | Ask all your AI tools one question or say "make a council" to compare their versions and pick from the top three. |
+| [hill-climb](skills/hill-climb) | Say "hill climb" to improve one piece of work in up to three rounds. Keep the best version. |
 | [persona-test](skills/persona-test) | AI personas try your app, site or design for the first time and show where people may get stuck. |
 | [blind-rehearsal](skills/blind-rehearsal) | A reader who knows nothing tries to use your handover, brief or instructions before you send them. |
 

@@ -2,7 +2,7 @@
 
 Say "ask the crew" and your AI tool asks all the others on your computer the same question at once. You get every answer, and a vote if the question was a choice between two things.
 
-It needs Python 3.10 or newer, nothing else. It knows these tools, and asks the ones it finds:
+Text needs only Python 3.10 or newer. For council pictures, install Pillow with `python -m pip install Pillow`. The crew asks whichever of these tools it finds.
 
 | Name | Program |
 |---|---|
@@ -31,6 +31,16 @@ See who would be asked, without asking anyone:
 python crew.py --list
 ```
 
+## Make a council
+
+Say "make a council" or "council" with a task. Each AI makes a version. Judges see the work in random order without names and score it out of 10. A judge's score for its own work appears in brackets and never counts. You get the top three, the scores and where the judges disagreed. Pick one and see it beside a revision that tries useful ideas from the rest. When evidence settles the question, you get one checked answer.
+
+Your tool uses separate fresh subagents to make and judge. Without subagents it tells you its scores are not blind. Only judges that can see pictures score them. When Codex is an outside judge, it receives pictures automatically. Give the other judges their folders by hand.
+
+See [the council steps](council.md) for the files and commands. The same settings, `--only`, `--without` and `--limit` apply. A council uses more of each tool's quota than a question.
+
+Thanks to [LLM Council](https://github.com/karpathy/llm-council) and the arena skill of pstack.
+
 ## Use it by hand
 
 Write the question into a file, then:
@@ -58,16 +68,16 @@ The answers are printed and saved beside the question. `--only codex` asks one, 
 
 ## What the others may do
 
-They are asked for ideas, not for work. Each one starts in an empty temporary folder.
+Each outside command starts in an empty temporary folder. The runner closes the tools for editing your project.
 
 | Tool | What is closed |
 |---|---|
 | Claude Code | All its tools, and your own instructions and settings |
 | Antigravity | Reading, writing, commands, the web and connected services |
 | OpenCode | All its tools, and your own settings |
-| Codex | Commands, reading files, pictures, the web and connected apps. It still reads your personal `AGENTS.md`, because it has no switch for that. |
+| Codex | Commands, reading files, opening extra pictures, the web and connected apps. It still reads your personal `AGENTS.md`, because it has no switch for that. |
 
-**The question goes to the companies behind these tools.** Leave out personal data, passwords and client names. Free models may also learn from what you send; check the terms of the one you use.
+**The question, versions and any attached pictures go to the companies behind these tools.** Leave out personal data, passwords and client names. Free models may also learn from what you send. Check the terms of the one you use.
 
 Agreement is not proof. Several models can share the same mistake.
 
@@ -89,7 +99,9 @@ Optional: a file `.crew.json` in your user folder. Every part of it can be left 
 
 ## What has been tried
 
-This version: Claude Code and Codex on Windows. Told to read a file on the computer, Codex answered that it has no tool for it. An earlier version also got answers from Antigravity and OpenCode. macOS and Linux have not been tried.
+The question runner was tried with Claude Code and Codex on Windows. Told to read a file on the computer, Codex answered that it has no tool for it. An earlier version also got answers from Antigravity and OpenCode. macOS and Linux have not been tried.
+
+The private council ran text rounds and picture scoring on Windows. Here the Windows tests used simulated replies and real picture files. No live council was run with this version. One existing timeout test took 20 seconds in the Windows sandbox and missed its 15-second limit.
 
 ## Tests
 
