@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -24,7 +25,8 @@ class Case(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.home = Path(folder.name)
         self.env = {**os.environ, "AUTO_CHECK_HOME": str(self.home / ".auto-check"), "AUTO_CHECK_USER": str(self.home)}
-        for name in ("OPENCODE_CONFIG_DIR", "CLAUDE_CODE_ENTRYPOINT", "AUTO_CHECK_SCRIPTED"):
+        for name in ("OPENCODE_CONFIG_DIR", "CLAUDE_CODE_ENTRYPOINT", "AUTO_CHECK_SCRIPTED", "CODEX_HOME", "CLAUDE_CONFIG_DIR",
+                     "OPENCODE_DISABLE_CLAUDE_CODE", "OPENCODE_DISABLE_CLAUDE_CODE_PROMPT", "OPENCODE_DISABLE_PROJECT_CONFIG"):
             self.env.pop(name, None)
 
     def python(self, *args, given=""):
@@ -107,6 +109,10 @@ class ScriptedTest(Case):
 
 
 class TryItTest(Case):
+    def test_screen_fixes_need_the_same_test_too(self):
+        self.tool("Edit", file_path="page.css")
+        self.assertIn("same test on the version before", self.stop(REPORT))
+
     def setUp(self):
         super().setUp()
         self.only("try_it")
@@ -245,6 +251,242 @@ class FolderTest(Case):
 
 
 class OtherChecksTest(Case):
+    def test_project_imports_cannot_speak_for_files_outside_the_workspace(self):
+        self.only("new_rules")
+        site = self.home / "site"
+        site.mkdir()
+        (site / "CLAUDE.md").write_text("@../outside.md", encoding="utf-8")
+        for value in ("old", "private update"):
+            (self.home / "outside.md").write_text(value, encoding="utf-8")
+            said = self.says("go", cwd=str(site))
+        self.assertNotIn("private update", said)
+
+    def test_a_chat_can_create_its_own_rules(self):
+        self.only("new_rules")
+        self.says("go", cwd=str(self.home))
+        path = self.home / "CLAUDE.md"
+        self.tool("Write", file_path=str(path))
+        path.write_text("own rule", encoding="utf-8")
+        self.stop("Yes.", cwd=str(self.home))
+        self.assertEqual(self.says("go", cwd=str(self.home)), "")
+
+    def test_cleared_codex_rules(self):
+        self.only("new_rules")
+        for value in ("old rule", ""):
+            (self.home / "AGENTS.md").write_text(value, encoding="utf-8")
+            said = self.says("go", "codex", cwd=str(self.home))
+        self.assertIn("1 older line", said)
+
+    def test_many_short_rules_share_the_message_limit(self):
+        self.only("new_rules")
+        for value in ("old rule", "x\n" * 6000):
+            (self.home / "CLAUDE.md").write_text(value, encoding="utf-8")
+            said = self.says("go", cwd=str(self.home))
+        self.assertLess(len(said), 5500)
+        self.assertIn("more new lines", said)
+
+    def test_opencode_can_disable_claude_files(self):
+        self.only("new_rules")
+        self.env["OPENCODE_DISABLE_CLAUDE_CODE"] = "1"
+        for value in ("old rule", "new rule"):
+            (self.home / "CLAUDE.md").write_text(value, encoding="utf-8")
+            said = self.says("go", "opencode", cwd=str(self.home))
+        self.assertNotIn("new rule", said)
+
+    def test_unfinished_utf8_and_an_active_chat_older_than_a_week(self):
+        self.only("new_rules")
+        path = self.home / "CLAUDE.md"
+        path.write_text("old rule", encoding="utf-8")
+        say = lambda: self.says("next", cwd=str(self.home))
+        say()
+        for state in (self.home / ".auto-check/state").glob("*.json"):
+            os.utime(state, (1, 1))
+        say()
+        self.stop("Yes.")
+        path.write_text("new rule", encoding="utf-8")
+        with self.subTest("active"):
+            self.assertIn("new rule", say())
+        path.write_bytes(b"new rule\nuse \xc3")
+        self.assertEqual(say(), "")
+        path.write_text("new rule\nuse ü", encoding="utf-8")
+        self.assertIn("ü", say())
+
+    def test_rule_paths_use_the_chat_folder_and_user_home(self):
+        self.env["AUTO_CHECK_HOME"] = str(self.home / "other/cache")
+        config = Path(self.env["AUTO_CHECK_HOME"])
+        config.mkdir(parents=True)
+        (config / "config.json").write_text(json.dumps({"rules": ["*.md"]}), encoding="utf-8")
+        (self.home / "notes").mkdir()
+        for value in ("old", "new"):
+            for name in ("notes/a.md", ".claude/CLAUDE.md"):
+                path = self.home / name
+                path.parent.mkdir(exist_ok=True)
+                path.write_text(value + " " + name, encoding="utf-8")
+            said = self.says("go", "codex", cwd=str(self.home / "notes"))
+            global_news = self.says("go")
+        with self.subTest("relative glob"):
+            self.assertIn("new notes/a.md", said)
+        self.assertIn("new .claude/CLAUDE.md", global_news)
+
+    def test_rule_sources(self):
+        self.only("new_rules")
+        for ai, watched, ignored in [
+            ("codex", ["custom/AGENTS.override.md", "project/AGENTS.md", "project/sub/AGENTS.override.md"],
+             ["custom/AGENTS.md", ".codex/AGENTS.md", "AGENTS.md", "project/sub/AGENTS.md", "project/extra.md"]),
+            ("claude", ["project/.claude/CLAUDE.md", "project/sub/inline.md"], ["project/sub/example.md"]),
+            ("gemini", [".gemini/GEMINI.md", "project/GEMINI.md", "project/sub/inline.md"], ["project/sub/example.md"]),
+            ("antigravity", [".gemini/AGENTS.md", ".gemini/config/GEMINI.md", "project/.agents/GEMINI.md"], ["AGENTS.md"]),
+            ("opencode", [".claude/CLAUDE.md", "project/sub/CLAUDE.md", "project/AGENTS.md"], ["project/CLAUDE.md"]),
+        ]:
+            with self.subTest(ai=ai):
+                home = self.home / ai
+                self.env["AUTO_CHECK_USER"] = str(home)
+                self.env["CODEX_HOME"] = str(home / "custom")
+                site = home / "project/sub"
+                site.mkdir(parents=True)
+                (site.parent / ".git").touch()
+                for name in watched + ignored:
+                    path = home / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("original", encoding="utf-8")
+                if ai in ("claude", "gemini"):
+                    lines = ["Read @sub/inline.md", "```", "@sub/example.md", "```"]
+                    (site.parent / (ai.upper() + ".md")).write_text("\n".join(lines), encoding="utf-8")
+                if ai == "codex":
+                    (site.parent / "AGENTS.md").write_text("@extra.md", encoding="utf-8")
+                self.says("first", ai, cwd=str(site))
+                for name in watched + ignored:
+                    with (home / name).open("a", encoding="utf-8") as f:
+                        f.write("\nchanged " + name)
+                said = self.says("next", ai, cwd=str(site))
+                self.assertEqual([n for n in watched + ignored if "changed " + n in said], watched)
+
+    def test_opencode_can_skip_project_rules(self):
+        self.only("new_rules")
+        self.env["OPENCODE_DISABLE_PROJECT_CONFIG"] = "1"
+        for value in ("old rule", "new rule"):
+            (self.home / "AGENTS.md").write_text(value, encoding="utf-8")
+            said = self.says("go", "opencode", cwd=str(self.home))
+        self.assertNotIn("new rule", said)
+
+    def test_codex_outside_git_and_blank_global_override(self):
+        self.only("new_rules")
+        (self.home / ".codex").mkdir()
+        (self.home / ".codex/AGENTS.override.md").write_text(" ", encoding="utf-8")
+        site = self.home / "site"
+        site.mkdir()
+        for value in ("old", "new"):
+            (self.home / "AGENTS.md").write_text("outside " + value, encoding="utf-8")
+            (self.home / ".codex/AGENTS.md").write_text("global " + value, encoding="utf-8")
+            said = self.says(value, "codex", cwd=str(site))
+        self.assertIn("global new", said)
+        self.assertNotIn("outside new", said)
+
+    def test_rule_added_and_replaced_between_messages(self):
+        self.only("new_rules")
+        say = lambda: self.says("next", cwd=str(self.home))
+        say()
+        path = self.home / "CLAUDE.md"
+        path.write_text("first rule", encoding="utf-8")
+        with self.subTest("created"):
+            self.assertIn("first rule", say())
+        path.rename(self.home / "old")
+        self.assertEqual(say(), "")
+        path.write_text("first rule\nsecond rule", encoding="utf-8")
+        said = say()
+        self.assertIn("second rule", said)
+        self.assertNotIn("first rule", said)
+
+    def test_duplicate_rule_counts_and_relative_edits(self):
+        self.only("new_rules")
+        path = self.home / "CLAUDE.md"
+        for count in (1, 2, 1):
+            path.write_text("use tabs\n" * count, encoding="utf-8")
+            said = self.says("next", cwd=str(self.home))
+            if count == 2:
+                with self.subTest("added"):
+                    self.assertEqual(said.count("use tabs"), 1)
+        with self.subTest("removed"):
+            self.assertIn("1 older line", said)
+        path.write_text("use spaces", encoding="utf-8")
+        self.tool("Edit", file_path="CLAUDE.md")
+        self.stop("Yes.", cwd=str(self.home))
+        self.assertEqual(self.says("next", cwd=str(self.home)), "")
+
+    def test_large_rule_file_is_read_once(self):
+        import auto_check
+        rules = auto_check.load(SKILL / "checks/new_rules.py")
+        path = self.home / "CLAUDE.md"
+        path.write_text("".join("rule %d\n" % i for i in range(12000)), encoding="utf-8")
+        e = auto_check.common("claude", {"hook_event_name": "UserPromptSubmit", "cwd": str(self.home)})
+        e.home, e.config, e.state = self.home / ".auto-check", {}, {}
+        with unittest.mock.patch.object(rules, "text", wraps=rules.text) as read:
+            rules.check(e)
+            self.assertEqual(read.call_args_list.count(unittest.mock.call(path)), 1)
+
+    def test_overlapping_prompts_get_one_update_per_chat(self):
+        self.only("new_rules")
+        path = self.home / "CLAUDE.md"
+        path.write_text("old", encoding="utf-8")
+        for session in ("s", "other"):
+            self.says("start", cwd=str(self.home), session_id=session)
+        path.write_text("new rule", encoding="utf-8")
+        checks = self.home / ".auto-check/checks"
+        checks.mkdir()
+        (checks / "wait.py").write_text(
+            'import time\nWHEN = ["prompt"]\ndef check(e):\n'
+            '    if e.prompt == "slow":\n        (e.home / "ready").touch()\n        time.sleep(1)\n', encoding="utf-8")
+        with subprocess.Popen([sys.executable, str(SKILL / "auto_check.py"), "claude"], env=self.env,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8") as slow:
+            slow.stdin.write(json.dumps(dict(hook_event_name="UserPromptSubmit", session_id="s", prompt="slow", cwd=str(self.home))))
+            slow.stdin.close()
+            while not (checks.parent / "ready").exists() and slow.poll() is None:
+                time.sleep(.01)
+            fast = self.says("next", cwd=str(self.home))
+            self.assertEqual((fast + slow.stdout.read()).count("new rule"), 1)
+        self.assertIn("new rule", self.says("next", cwd=str(self.home), session_id="other"))
+
+    def test_rule_missing_at_stop(self):
+        self.only("new_rules")
+        path = self.home / "CLAUDE.md"
+        path.write_text("old rule", encoding="utf-8")
+        self.says("go", cwd=str(self.home))
+        self.tool("Edit", file_path=str(path))
+        saved = path.rename(self.home / "saved")
+        self.stop("Yes.")
+        saved.rename(path)
+        self.assertEqual(self.says("go", cwd=str(self.home)), "")
+
+    def test_configured_rules_past_sixty(self):
+        self.config(rules=[str(self.home / "*.md")])
+        for i in range(61):
+            (self.home / ("%02d.md" % i)).write_text("old", encoding="utf-8")
+        self.says("go")
+        (self.home / "60.md").write_text("last rule", encoding="utf-8")
+        self.assertIn("last rule", self.says("go"))
+
+    def test_report_counts_prompt_help_without_copying_rules(self):
+        self.only("new_rules")
+        for value in ("old", "private rule"):
+            (self.home / "CLAUDE.md").write_text(value, encoding="utf-8")
+            self.says("next", cwd=str(self.home))
+        said = self.python(SKILL / "auto_check.py", "--report").stdout
+        self.assertIn("1  new_rules:", said)
+        self.assertNotIn("private rule", (self.home / ".auto-check/log.jsonl").read_text(encoding="utf-8"))
+
+    def test_report_uses_whole_days_and_survives_a_partial_write(self):
+        self.config()
+        log = self.home / ".auto-check/log.jsonl"
+        now = time.time()
+        rows = [json.dumps(dict(time=time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now - age)),
+                                by="try_it", sent_back="test")) for age in (0, 86401)]
+        log.write_text("\n".join(rows) + "\n", encoding="utf-8")
+        for tail in (b"", b'{"message":"\xc3'):
+            with self.subTest(tail=tail):
+                with log.open("ab") as f:
+                    f.write(tail)
+                self.assertIn("1  try_it:", self.python(SKILL / "auto_check.py", "--report", "1").stdout)
+
     def test_reading_how_to_measure_is_not_measuring(self):
         self.only("even_layout")
         self.tool("Edit", file_path="/site/page.css")

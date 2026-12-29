@@ -17,11 +17,11 @@ It is one program for Claude Code, Codex, Gemini CLI, Antigravity and OpenCode 2
 | Check | When it steps in |
 |---|---|
 | **keep_going** | The AI announces the next step and stops, or waits for you to type "continue". |
-| **try_it** | It calls something done but did not look at the screen or run the code after its last change, or does not say what it left untried. It has to show proof and look for the same mistake elsewhere. A bug counts as fixed only when the same test fails on the old version and passes on the new one. |
+| **try_it** | The AI calls a change done without trying it or saying what it left untried. The reminder asks for proof and a search for similar mistakes. For a bug fix, it asks the AI to show the same test failing before the fix and passing after it. It cannot verify those results. |
 | **even_layout** | It changed a screen and did not measure edges, gaps and sizes. |
 | **right_skill** | Your message, a command or a changed file fits a skill you have installed. The AI is told to read that skill before it starts, and is sent back if it did not. |
 | **remember** | Your message touches something you decided earlier: the AI gets those lines before it answers. If you state a standing rule, it has to save it. |
-| **new_rules** | `CLAUDE.md`, `AGENTS.md` or another instruction file changed while a chat was open. With your next message, that chat gets the new lines. |
+| **new_rules** | After the first message, each chat gets new lines and a count of removed lines from the files below. Long updates are shortened. |
 | **feature_map** | A project has no `FEATURES.md`, the list of what it can do, or the AI changed a screen without looking at that list. |
 | **skill_trial** | It changed a skill, `AGENTS.md` or `CLAUDE.md`, and no fresh AI has tried the new text. |
 | **plain_words** | Its answer or a page it wrote has words that sound machine-written. |
@@ -83,10 +83,22 @@ All of them are optional and live in `~/.auto-check`.
   - `"off": ["even_layout"]` switches checks off.
   - `"ignore": ["/drafts/"]` names folders whose files do not count.
   - `"decisions": ["~/notes/decisions/*.md"]` names more files for remember. It always reads `DECISIONS.md` in the project, `~/.auto-check/decisions.md` and Claude Code's own notes for the project.
-  - `"rules": ["~/notes/rules/*.md"]` names more files for new_rules. It always watches the instruction files of the AI tool and of the project, and the files that `CLAUDE.md` brings in with `@path`.
+  - `"rules": ["~/notes/rules/*.md"]` adds files to new_rules. Relative paths start in the chat's working folder.
   - `"long_dash": "fine"` lets long dashes pass.
 - `words.txt`: more words for plain_words, one regular expression on each line.
 - `jobs.json`: more jobs for right_skill, in the form of [jobs.json](jobs.json). A job is a skill and the signs that it is needed. `message` is looked for in what you write, `command` in shell commands, `files` in the names of changed files.
+
+### Which instructions new_rules watches
+
+- Codex uses `CODEX_HOME` or `~/.codex`, then folders from the nearest Git root to the working folder. Outside Git it checks only the working folder for project rules. `AGENTS.override.md` takes priority over `AGENTS.md`.
+- Claude Code watches `CLAUDE.md` in the user configuration folder and looks for `CLAUDE.md`, `.claude/CLAUDE.md` and `CLAUDE.local.md` up the folder tree.
+- Gemini CLI watches `~/.gemini/GEMINI.md` and `GEMINI.md` up the folder tree.
+- Antigravity watches `AGENTS.md` and `GEMINI.md` in `~/.gemini`, `~/.gemini/config` and project folders up to the Git root, including their `.agents` folders.
+- OpenCode watches `~/.config/opencode/AGENTS.md` and project `AGENTS.md` files up to the home folder or Git root. It falls back to `~/.claude/CLAUDE.md` globally and `CLAUDE.md` in each project folder.
+
+These are the hook's defaults. It cannot see exactly which files the tool loaded. It follows simple `@path` imports in Claude Code and Gemini CLI. For Claude project files, it skips imports outside the working folder because it cannot see which ones you approved. List any you want to watch under `rules`.
+
+If a file disappears or cannot be read, the hook waits for the next readable copy. It skips blank lines and lines without letters, digits or underscores. Moving a line alone does not count as a change.
 
 ## Your own check
 
