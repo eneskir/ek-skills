@@ -1,6 +1,6 @@
 # Try it without setting anything up
 
-This folder is a one-page project. The commands below play two AI tools handing it over, so you can see what a real one would see. They keep the notes in `.try-it` inside `skills/handoff` and touch nothing of yours.
+This folder is a one-page project. The commands below play two AI tools handing it over, so you can see what a real one would see. They keep the notes in `.try-it` in the skill's own folder and touch nothing of yours.
 
 Open a terminal in this folder. The first tool starts, notes its work and stops:
 

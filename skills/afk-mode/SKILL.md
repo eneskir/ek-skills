@@ -42,7 +42,7 @@ Go on to the next step when one runs dry: the list is done, or the last five new
 
 ## While they are away
 
-Do only what stays on this computer and can be undone.
+Do only what stays on this computer and can be undone. A push is the one exception, under the conditions below.
 
 - **Never:** send mail or messages, publish or deploy, delete for good, spend money, install programs, change settings, touch accounts or passwords, change another person's repository. If something needs one of these, prepare it and put it in the report.
 - **Never loosen a check** to make it pass: no skipped tests, no raised limits, no new exceptions.
