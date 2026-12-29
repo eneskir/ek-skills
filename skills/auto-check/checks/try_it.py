@@ -32,6 +32,7 @@ def check(e):
                "Look at a picture of it for crooked edges, uneven gaps and unclear words, and show the user that picture as proof.")
     else:
         first = "" if tried else ", but nothing was run after your last change (%s)" % record.name(changed[-1])
-        how = "Use the real result as its user would, with real and with wrong input, not only its tests, and give the result you saw as proof."
+        how = ("Use the real result as its user would, with real and with wrong input, not only its tests, and give the result you saw as proof. "
+               "If you fixed a bug, run the same test on the version before the fix too: only a test that fails there and passes now shows that it is fixed.")
     return ("You call this done%s. %s Fix what you find, and look for the same mistake elsewhere. Then say what you tried and what you did not try. "
             "If your last changes were only notes or helper scripts, say that in one line instead." % (first, how))

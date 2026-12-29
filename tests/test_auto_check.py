@@ -267,6 +267,59 @@ class OtherChecksTest(Case):
         self.assertNotIn("harbours", found)
         self.assertEqual(self.says("Move the newsletter signup above the footer", cwd=str(self.home)), "", "each only once in a chat")
 
+    def test_an_open_chat_hears_about_new_rules(self):
+        self.only("new_rules")
+        rules, more, site = self.home / ".claude/CLAUDE.md", self.home / ".claude/more.md", self.home / "site"
+        rules.parent.mkdir()
+        site.mkdir()
+        rules.write_text("\n".join(["# Rules", "- Answer briefly.", "- Use tabs.", "@more.md"]), encoding="utf-8")
+        more.write_text("- Blue buttons.\n", encoding="utf-8")
+        say = lambda **more: self.says("go on", cwd=str(site), **more)
+        self.assertEqual(say(), "", "the chat has just read them")
+        self.assertEqual(say(), "")
+        rules.write_text("\n".join(["# Rules", "", "- Answer briefly.", "- Use spaces.", "@more.md"]), encoding="utf-8")
+        said = say()
+        self.assertIn("- Use spaces.", said)
+        self.assertNotIn("Answer briefly", said)
+        self.assertIn("1 older line in it was taken out", said)
+        self.assertEqual(say(), "", "only once")
+        more.write_text("- Green buttons.\n", encoding="utf-8")
+        self.assertIn("- Green buttons.", say(), "a file that is brought in counts too")
+        more.write_text("", encoding="utf-8")
+        self.assertIn("1 older line", say(), "a rule that is gone is news too")
+        self.assertEqual(self.says("go on", cwd=str(site), session_id="new"), "", "a new chat has read the new text")
+
+    def test_rules_the_chat_wrote_itself_are_no_news(self):
+        self.only("new_rules")
+        (self.home / "CLAUDE.md").write_text("- One.\n", encoding="utf-8")
+        self.says("add a rule", cwd=str(self.home))
+        (self.home / "CLAUDE.md").write_text("- One.\n- Two.\n", encoding="utf-8")
+        self.tool("Edit", file_path=str(self.home / "CLAUDE.md"))
+        self.assertIsNone(self.stop("Yes."))
+        self.assertEqual(self.says("thanks", cwd=str(self.home)), "")
+
+    def test_very_long_new_rules_are_cut(self):
+        self.only("new_rules")
+        self.says("go on", cwd=str(self.home))
+        path = self.home / "AGENTS.md"
+        path.write_text("- One.\n", encoding="utf-8")
+        self.says("go on", ai="codex", cwd=str(self.home))
+        path.write_text("- One.\n" + "".join("- %d %s\n" % (i, "word " * 400) for i in range(30)), encoding="utf-8")
+        said = self.says("go on", ai="codex", cwd=str(self.home))
+        self.assertLess(len(said), 5500)
+        self.assertIn("more new lines: read the file", said)
+
+    def test_the_report_names_the_loudest_check_and_its_reason(self):
+        own = self.home / ".auto-check/checks"
+        own.mkdir(parents=True)
+        (own / "no_reason.py").write_text('WHEN = ["stop"]\ndef check(e):\n    return "x"\n', encoding="utf-8")
+        self.config(off=["no_reason"])
+        self.stop(GOES_ON)
+        said = self.python(SKILL / "auto_check.py", "--report").stdout
+        self.assertIn("1  keep_going: Sends the AI back when it ends its turn", said)
+        self.assertIn("no_reason: NO REASON GIVEN", said)
+        self.assertIn("0  try_it", said)
+
     def test_a_standing_rule_has_to_be_saved(self):
         self.only("remember")
         self.says("from now on use blue buttons")

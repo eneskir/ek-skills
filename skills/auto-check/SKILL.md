@@ -21,7 +21,8 @@ The program is <this folder>/auto_check.py. After setup it runs from `~/.auto-ch
 3. Choose the moment. A command or a file that must not happen: `before_tool`. Something the AI has to know first: `prompt`. Something missing at the end: `stop`.
 4. Write `~/.auto-check/checks/<name>.py` in the format in README.md. Judge by what was done (`e.turn`) before what was said. The text it returns tells the AI what to do now, in one or two sentences.
 5. Run it on the cases with made-up events, as README.md shows. Report how many it caught and how many it stopped wrongly. A check that is often wrong is worse than none: narrow it or drop it.
-6. A question of taste cannot be a check. Say so, and write it as a rule where the user keeps rules.
+6. Say in the first line of the file which mistake it is for. `auto_check.py --report` lists every check with that line and how often it stepped in; when the user asks which checks are worth keeping, switch off the loudest in a test chat and see whether the mistake still happens.
+7. A question of taste cannot be a check. Say so, and write it as a rule where the user keeps rules.
 
 ## When auto-check sends you back
 Do everything in the list once, for real. If a point was wrong, say so in one line. Never change the wording of an answer only to get past the check, and never switch a check off without the user's word.

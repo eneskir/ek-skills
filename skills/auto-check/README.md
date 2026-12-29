@@ -17,10 +17,11 @@ It is one program for Claude Code, Codex, Gemini CLI, Antigravity and OpenCode 2
 | Check | When it steps in |
 |---|---|
 | **keep_going** | The AI announces the next step and stops, or waits for you to type "continue". |
-| **try_it** | It calls something done but did not look at the screen or run the code after its last change, or does not say what it left untried. It has to show proof and look for the same mistake elsewhere. |
+| **try_it** | It calls something done but did not look at the screen or run the code after its last change, or does not say what it left untried. It has to show proof and look for the same mistake elsewhere. A bug counts as fixed only when the same test fails on the old version and passes on the new one. |
 | **even_layout** | It changed a screen and did not measure edges, gaps and sizes. |
 | **right_skill** | Your message, a command or a changed file fits a skill you have installed. The AI is told to read that skill before it starts, and is sent back if it did not. |
 | **remember** | Your message touches something you decided earlier: the AI gets those lines before it answers. If you state a standing rule, it has to save it. |
+| **new_rules** | `CLAUDE.md`, `AGENTS.md` or another instruction file changed while a chat was open. With your next message, that chat gets the new lines. |
 | **feature_map** | A project has no `FEATURES.md`, the list of what it can do, or the AI changed a screen without looking at that list. |
 | **skill_trial** | It changed a skill, `AGENTS.md` or `CLAUDE.md`, and no fresh AI has tried the new text. |
 | **plain_words** | Its answer or a page it wrote has words that sound machine-written. |
@@ -82,6 +83,7 @@ All of them are optional and live in `~/.auto-check`.
   - `"off": ["even_layout"]` switches checks off.
   - `"ignore": ["/drafts/"]` names folders whose files do not count.
   - `"decisions": ["~/notes/decisions/*.md"]` names more files for remember. It always reads `DECISIONS.md` in the project, `~/.auto-check/decisions.md` and Claude Code's own notes for the project.
+  - `"rules": ["~/notes/rules/*.md"]` names more files for new_rules. It always watches the instruction files of the AI tool and of the project, and the files that `CLAUDE.md` brings in with `@path`.
   - `"long_dash": "fine"` lets long dashes pass.
 - `words.txt`: more words for plain_words, one regular expression on each line.
 - `jobs.json`: more jobs for right_skill, in the form of [jobs.json](jobs.json). A job is a skill and the signs that it is needed. `message` is looked for in what you write, `command` in shell commands, `files` in the names of changed files.
@@ -91,6 +93,7 @@ All of them are optional and live in `~/.auto-check`.
 Put a Python file into `~/.auto-check/checks`. This one stops force pushes in every tool:
 
 ```python
+"""An AI force pushed over a day of work (3 March)."""
 import re
 
 WHEN = ["before_tool"]
@@ -99,6 +102,8 @@ def check(e):
     if e.tool == "shell" and re.search(r"\bgit\b.*\bpush\b.*(--force|\s-f\b)", e.command):
         return "Do not force push. Push normally, or ask first."
 ```
+
+The first line says why the check exists. The report below shows it.
 
 `WHEN` holds one or more of `start`, `prompt`, `before_tool`, `after_tool` and `stop`. What `check` returns goes to the AI; nothing means all is well. At `before_tool` it also stops the command or the change, at `stop` it sends the AI back, and at `start` and `prompt` it is only added to what the AI reads. `e` holds:
 
@@ -121,6 +126,16 @@ echo '{"hook_event_name":"PreToolUse","session_id":"test","tool_name":"Bash","to
 
 At the end of a turn the event is `{"hook_event_name":"Stop","session_id":"test","last_assistant_message":"..."}`.
 
+## Which checks still earn their place
+
+Once a month, ask for the report:
+
+```
+python ~/.auto-check/app/auto_check.py --report
+```
+
+It lists how often each check stepped in during the last 30 days, the loudest first, with the reason it exists. Take the loudest two or three, switch them off in a test chat and see whether the AI still makes that mistake. If it no longer does, drop the check: tools get better, and an old check only costs time.
+
 ## Good to know
 
 - **It is a reminder, not a guard.** A check that crashes is written to `~/.auto-check/log.jsonl` and lets the AI go on. Do not make it your only protection against something dangerous.
@@ -134,7 +149,9 @@ At the end of a turn the event is `{"hook_event_name":"Stop","session_id":"test"
 
 - **On old chats:** 2,798 turn ends from two weeks of real work in Claude Code. The AI would have been sent back at 218 of them, 8 in 100. More than half of those were how_long. feature_map was not counted. Of 11 announced steps that keep_going found in an earlier run, 8 were real.
 - **Live on Windows:** Claude Code, OpenCode 2 with its server, and the Antigravity command line were each asked to make or name something. All three read the named skill or decision first, and were sent back at the end. In OpenCode, `opencode run` ends before the AI can go on, so there it only writes to the log.
-- **Only with made-up events:** Codex and Gemini CLI. The Antigravity app has not been tried.
-- **The automatic tests** pass on Windows. macOS and Linux have not been tried.
+- **In Codex:** seen working in real `codex exec` runs, and with made-up events.
+- **Only with made-up events:** Gemini CLI. The Antigravity app has not been tried.
+- **new_rules** was tried with made-up events only.
+- **The automatic tests** run on Windows, macOS and Linux.
 
 License: [MIT](../../LICENSE).
