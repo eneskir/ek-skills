@@ -2,7 +2,7 @@
   "name": "why-how",
   "version": "1.0.1",
   "description": "Finds out why a piece of code, a setting or a decision is the way it is, with a source for every finding, or explains in plain words how something works.",
-  "author": {"name": "Trust Issues"},
+  "author": {"name": "EK Skills"},
   "license": "MIT",
   "keywords": ["why", "how", "explain", "history", "decisions", "git"]
 }

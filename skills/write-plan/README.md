@@ -20,7 +20,7 @@ AI tools like to begin at once. In a job that touches ten files, you then find o
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
-/plugin install write-plan@trust-issues
+/plugin install write-plan@ek-skills
 ```
 
 Or copy the folder `skills/write-plan` into `~/.claude/skills`. Another tool: tell it to read the `SKILL.md`.

@@ -15,7 +15,7 @@ It works in any language your AI tool knows.
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
-/plugin install language-scan@trust-issues
+/plugin install language-scan@ek-skills
 ```
 
 Or copy the folder `skills/language-scan` into `~/.claude/skills`. Another tool: tell it to read the `SKILL.md`. The small check at the end needs Python 3.10 or newer.

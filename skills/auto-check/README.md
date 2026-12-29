@@ -56,7 +56,7 @@ Then start a new chat. **Codex** also asks you to trust the new hooks once: open
 In Claude Code you can also install the skill, so that you can say "connect auto-check" or "add a check for this" instead. Add the list once, as the [main page](../../README.md#install) shows, and type:
 
 ```
-/plugin install auto-check@trust-issues
+/plugin install auto-check@ek-skills
 ```
 
 ## You already have hook scripts?

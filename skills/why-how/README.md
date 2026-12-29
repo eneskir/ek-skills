@@ -17,7 +17,7 @@ An AI tool can invent a sensible reason for any piece of code. You believe it an
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
-/plugin install why-how@trust-issues
+/plugin install why-how@ek-skills
 ```
 
 Or copy the folder `skills/why-how` into `~/.claude/skills`. Another tool: tell it to read the `SKILL.md`.

@@ -18,7 +18,7 @@ You need to be signed in to each tool that needs an account. Every question coun
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows, and type:
 
 ```
-/plugin install ask-the-crew@trust-issues
+/plugin install ask-the-crew@ek-skills
 ```
 
 Or copy the folder `skills/ask-the-crew` into `~/.claude/skills`.

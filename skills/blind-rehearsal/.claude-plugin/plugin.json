@@ -2,7 +2,7 @@
   "name": "blind-rehearsal",
   "version": "1.0.1",
   "description": "A fresh reader who knows nothing about the work tries to use your handover, brief or instructions with only the package in hand, before you send it.",
-  "author": {"name": "Trust Issues"},
+  "author": {"name": "EK Skills"},
   "license": "MIT",
   "keywords": ["review", "handover", "documentation", "proofreading"]
 }

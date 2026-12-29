@@ -11,7 +11,7 @@ Each name is looked up as written, in lower case, joined (`Concert A` as `concer
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
-/plugin install name-scan@trust-issues
+/plugin install name-scan@ek-skills
 ```
 
 Or copy the folder `skills/name-scan` into `~/.claude/skills`. Another tool: tell it to read the `SKILL.md`.
