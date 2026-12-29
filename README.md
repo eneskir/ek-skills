@@ -2,6 +2,8 @@
 
 Enes Kır's skills for Claude Code, Codex and other AI coding tools.
 
+<img src="docs/i-sleep.jpg" width="560" alt="The sleeping Shaq meme. &quot;You are a senior engineer with 20 years of experience. Make no mistakes.&quot;: i sleep. &quot;ek skills&quot;: his eyes glow, real shit?">
+
 Your AI says it is done. Is it? These 17 skills make an AI try its work before it calls it done, check designs and texts, ask other AIs and keep working while you are away. Take one, or take them all. Each one works alone.
 
 ## Install
