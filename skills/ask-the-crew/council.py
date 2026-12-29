@@ -38,7 +38,10 @@ FAULT N: <the worst real fault and where it is, one sentence, or none>
 
 
 def read(path):
-    return path.read_text(encoding="utf-8-sig").strip()
+    try:
+        return path.read_text(encoding="utf-8-sig").strip()
+    except UnicodeDecodeError:
+        sys.exit(f"{path}: save as UTF-8 text")
 
 
 def criteria(folder):
@@ -53,7 +56,13 @@ def versions(folder):
     work = sorted(p for p in (folder / "climb").glob("*") if p.is_file())
     if len(work) > 1:
         sys.exit("climb holds more than one file: it improves one work at a time")
-    found = {"new": work[0]} if work else {p.stem: p for p in sorted((folder / "versions").glob("*")) if p.is_file()}
+    found = {"new": work[0]} if work else {}
+    if not work:
+        for path in sorted((folder / "versions").glob("*")):
+            if path.is_file():
+                if path.stem in found:
+                    sys.exit(f"two versions named {path.stem}: give each a different name")
+                found[path.stem] = path
     if not found:
         sys.exit("no versions yet: run make first, or put files into versions")
     if len({p.suffix.lower() in PICTURE for p in found.values()}) > 1:
@@ -108,7 +117,8 @@ def make(folder, args):
 
     def save(who, answer):
         (folder / f"made-{who}.md").write_text(answer, encoding="utf-8")
-        work, _, _ = answer.rpartition("\n---")
+        parts = re.split(r"\n---[ \t]*(?=\n|$)", answer)
+        work = "\n---".join(parts[:-1] or parts)
         path = place / f"{who}.md"
         path.write_text((work.strip() or answer) + "\n", encoding="utf-8")
         print(f"{who}: saved {path}")
@@ -229,7 +239,7 @@ def scores(answer, numbers, count):
     out = {}
     for number, maker in numbers.items():
         line = re.findall(rf"(?m)^[^\w\n]*SCORE {number}\b(.*)$", answer)
-        given = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", re.sub(r"/\s*10\b", " ", line[-1]))] if line else []
+        given = [float(n) for n in re.findall(r"-?(?:\d+(?:\.\d+)?|\.\d+)", re.sub(r"/\s*10\b", " ", line[-1]))] if line else []
         if len(given) == count and all(0 <= n <= 10 for n in given):
             out[maker] = sum(given) / count
     return out
@@ -348,13 +358,16 @@ def score(folder, args):
     if len({p.suffix.lower() in PICTURE for p in found.values()}) > 1:
         sys.exit("the best version so far is a picture and this one is not, or the other way round")
     place = folder / f"round-{len(rounds(folder)) + 1}"
-    place.mkdir()
-    found = keep(found, place / "work", pictures)
-    key = {"climb": climb, "single": climb and len(judges) == 1, "target": args.target,
-           "base": best.name if best else None, "points": 1 if len(found) > MANY else len(points),
-           "small": args.small, "pictures": pictures,
-           "judges": {j: hand_out(place, j, found, task, points, args.small) for j in judges}}
-    (place / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
+    with tempfile.TemporaryDirectory(dir=folder) as staging:
+        draft = Path(staging) / place.name
+        draft.mkdir()
+        found = keep(found, draft / "work", pictures)
+        key = {"climb": climb, "single": climb and len(judges) == 1, "target": args.target,
+               "base": best.name if best else None, "points": 1 if len(found) > MANY else len(points),
+               "small": args.small, "pictures": pictures,
+               "judges": {j: hand_out(draft, j, found, task, points, args.small) for j in judges}}
+        (draft / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
+        draft.rename(place)
 
     def question(who):
         images = sorted((place / who).glob("*.png"), key=lambda p: int(p.stem))

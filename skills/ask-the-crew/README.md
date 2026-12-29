@@ -74,7 +74,7 @@ Each outside command starts in an empty temporary folder. The runner closes the 
 |---|---|
 | Claude Code | All its tools, and your own instructions and settings |
 | Antigravity | Reading, writing, commands, the web and connected services |
-| OpenCode | All its tools, and your own settings |
+| OpenCode | Every use of a tool is refused, and your own settings are left out |
 | Codex | Commands, reading files, opening extra pictures, the web and connected apps. It still reads your personal `AGENTS.md`, because it has no switch for that. |
 
 **The question, versions and any attached pictures go to the companies behind these tools.** Leave out personal data, passwords and client names. Free models may also learn from what you send. Check the terms of the one you use.
@@ -99,9 +99,9 @@ Optional: a file `.crew.json` in your user folder. Every part of it can be left 
 
 ## What has been tried
 
-The question runner was tried with Claude Code and Codex on Windows. Told to read a file on the computer, Codex answered that it has no tool for it. An earlier version also got answers from Antigravity and OpenCode. macOS and Linux have not been tried.
+The question runner was tried with Claude Code, Codex and OpenCode on Windows. Told to read a file on the computer, Codex answered that it has no tool for it. OpenCode's two free models were refused each time they tried to read or write a file. An earlier version also got answers from Antigravity. macOS and Linux have not been tried.
 
-The private council ran text rounds and picture scoring on Windows. Here the Windows tests used simulated replies and real picture files. No live council was run with this version. One existing timeout test took 20 seconds in the Windows sandbox and missed its 15-second limit.
+The council made and scored one text with Claude Code and OpenCode on Windows. Picture scoring ran only in the private version this one comes from.
 
 ## Tests
 

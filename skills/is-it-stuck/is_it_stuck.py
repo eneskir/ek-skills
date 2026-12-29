@@ -46,7 +46,7 @@ def watch(paths, expected, quiet, every):
         new = reading(paths)
         if new != last:
             last, moved = new, now
-            if now >= expected * 120:
+            if new and now >= expected * 120:
                 print(f"LATE: twice the expected time ({expected * 2:g} min) is over and the job is still moving")
                 return 3
         if now - moved >= quiet * 60:

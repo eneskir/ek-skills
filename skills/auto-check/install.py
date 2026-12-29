@@ -74,7 +74,8 @@ def load(path):
 
 
 def is_ours(handler):
-    return OURS in slashes(handler.get("command", "")) or slashes(APP) in slashes(handler.get("command", ""))
+    line = slashes(handler.get("command", ""))
+    return any(re.search(re.escape(path) + r'(?=["\s]|$)', line) for path in (OURS, slashes(APP / "auto_check.py")))
 
 
 def without_ours(hooks):
@@ -118,8 +119,14 @@ def adopt(hooks, config):
     def same(s):
         return s["when"], s["run"], s.get("args"), s.get("tools")
 
-    known = [same(s) for s in config.get("scripts", []) if "claude" in s.get("ai", ["claude"])]
-    config["scripts"] = config.get("scripts", []) + [t for t in taken if same(t) not in known]
+    scripts = config.setdefault("scripts", [])
+    known = [s for s in scripts if "claude" in s.get("ai", ["claude"])]
+    for entry in taken:
+        existing = next((s for s in known if same(s) == same(entry)), None)
+        if existing is None:
+            scripts.append(entry)
+        elif "was" not in existing:
+            existing.update(was=entry["was"], keep=True)
     return left
 
 
@@ -129,6 +136,8 @@ def give_back(hooks, config):
         if was:
             group = {"hooks": [was["hook"]]}
             hooks.setdefault(was["event"], []).append({"matcher": was["matcher"], **group} if was["matcher"] is not None else group)
+            if s.pop("keep", False):
+                del s["was"]
     config["scripts"] = [s for s in config.get("scripts", []) if "was" not in s]
     return hooks
 

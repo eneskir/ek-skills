@@ -202,6 +202,20 @@ class MoveTest(RecycleTest):
             code = recycle.move_all(items, lambda step, **details: self.log.append((step, details)))
         return code, printed.getvalue()
 
+    def test_a_renamed_file_stays(self):
+        top = self.make("top", ["longer.txt", "a"])
+        item = recycle.inspect(top)
+        os.rename(Path(top, "a"), Path(top, "b"))
+        self.assertFalse(recycle.move(item, self.bin, mock.Mock()).changed)
+        self.assertTrue(Path(top, "b").exists())
+
+    def test_no_proof_if_the_bin_cannot_be_read(self):
+        top = self.make("top", [])
+        item = recycle.inspect(top)
+        self.put_in_bin(top)
+        with mock.patch.object(os, "scandir", side_effect=PermissionError()):
+            self.assertIsNone(recycle.find_proof(item, self.bin, set()))
+
     def test_moved_and_proven(self):
         first, second = self.make("first", ["ü/ş.txt"]), os.path.join(self.make("second"), "a.txt")
         code, printed = self.move(first, second)

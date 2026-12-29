@@ -1,6 +1,6 @@
 {
   "name": "auto-check",
-  "version": "1.2.4",
+  "version": "1.2.5",
   "description": "Watches what your AI tool really did and sends it back when it stops early, did not try its work, skipped a skill or forgot what you decided. One program for Claude Code, Codex, Gemini CLI, Antigravity and OpenCode.",
   "author": {"name": "EK Skills"},
   "license": "MIT",

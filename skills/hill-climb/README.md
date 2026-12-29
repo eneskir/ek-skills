@@ -24,7 +24,7 @@ Outside judges receive the brief, checks and work. Leave out personal data, secr
 
 ## What has been tried
 
-The private version ran text rounds and picture scoring on Windows. Here Windows tests used simulated judges for comparisons, ties and stopping after three rounds. The solo instructions and live outside judges have not been tried here.
+The private version ran text rounds and picture scoring on Windows. Here Windows tests used simulated judges for comparisons, ties and stopping after three rounds. The solo instructions took a short shop text from 3.6 to 9.4 in two rounds with Claude Code. Live outside judges have not been tried here.
 
 Thanks to [tstack](https://github.com/t3dotgg/tstack) for the idea.
 

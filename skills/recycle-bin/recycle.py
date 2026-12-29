@@ -58,6 +58,7 @@ class Item:
     size: int = 0
     times: int = 0  # all times of change added up: shows a file that was replaced by one of the same size
     longest: str = ""
+    names: set = field(default_factory=set)
     links: list = field(default_factory=list)
     credentials: list = field(default_factory=list)
     unreadable: list = field(default_factory=list)
@@ -147,6 +148,7 @@ def inspect(path):
             if name.lower() == ".git":
                 item.repositories.append(folder)
             inner = folder + "\\" + name
+            item.names.add(inner)
             if look(inner, info, in_packages):
                 item.folders += 1
                 waiting.append((inner, in_packages or name.lower() in DOWNLOADED))
@@ -393,7 +395,8 @@ def find_proof(item, folder, known_records):
             origin = windows_bin.original_path(os.path.join(folder, name))
             if origin and key(origin) == key(item.path):
                 try:
-                    if inspect(os.path.join(folder, "$R" + name[2:])).content == item.content:
+                    there = inspect(os.path.join(folder, "$R" + name[2:]))
+                    if not there.unreadable and not there.links and there.content == item.content:
                         return name
                 except OSError:
                     pass  # the content is not there yet
