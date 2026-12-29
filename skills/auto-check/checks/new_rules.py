@@ -110,11 +110,12 @@ def check(e):
                 if Path(path) in own:
                     before[path] = [mark for mark, _ in marks(said)]
         return None
-    same = before is not None and e.state.get("cwd", e.cwd) == e.cwd
+    moved = e.state.get("cwd", e.cwd) != e.cwd  # the tool reads the files of a new folder itself
     # A file can disappear briefly while an editor replaces it.
-    saved = before.copy() if same else {}
+    saved = dict(before or {})
     news, left = [], ALL
     for path, said in files(e):
+        read = before is None or moved and path not in saved
         old = Counter(saved.get(path, []))
         saved[path], new = [], []
         for mark, line in marks(said):
@@ -124,7 +125,7 @@ def check(e):
             else:
                 new.append(line)
         gone = sum(old.values())
-        if not same or not new and not gone:
+        if read or not new and not gone:
             continue
         news.append("%s:" % path)
         for i, line in enumerate(new):

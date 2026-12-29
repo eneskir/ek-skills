@@ -531,6 +531,19 @@ class OtherChecksTest(Case):
         self.assertIn("1 older line", say(), "a rule that is gone is news too")
         self.assertEqual(self.says("go on", cwd=str(site), session_id="new"), "", "a new chat has read the new text")
 
+    def test_a_change_of_folder_hides_no_new_rule(self):
+        self.only("new_rules")
+        rules, one, two = self.home / ".claude/CLAUDE.md", self.home / "one", self.home / "two"
+        for folder in (rules.parent, one, two):
+            folder.mkdir()
+        rules.write_text("- One.\n", encoding="utf-8")
+        (two / "CLAUDE.md").write_text("- Of the second folder.\n", encoding="utf-8")
+        self.says("go on", cwd=str(one))
+        rules.write_text("- One.\n- Two.\n", encoding="utf-8")
+        said = self.says("go on", cwd=str(two))
+        self.assertIn("- Two.", said)
+        self.assertNotIn("second folder", said, "the tool reads the files of a new folder itself")
+
     def test_rules_the_chat_wrote_itself_are_no_news(self):
         self.only("new_rules")
         (self.home / "CLAUDE.md").write_text("- One.\n", encoding="utf-8")
