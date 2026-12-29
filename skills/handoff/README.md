@@ -21,7 +21,7 @@ To see a handoff before setting anything up, run the few commands in [examples/t
 If you only want to try it in Claude Code, add the list once, as the [main page](../../README.md#install) shows, and type the line below. Then say "set up handoff for this project".
 
 ```
-/plugin install handoff@trust-issues
+/plugin install handoff@ek-skills
 ```
 
 To hand a project over between two different tools, set it up like this:

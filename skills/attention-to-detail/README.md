@@ -24,7 +24,7 @@ You need Python 3.10 or newer, and Chrome, Edge, Brave or Chromium.
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows, and type:
 
 ```
-/plugin install attention-to-detail@trust-issues
+/plugin install attention-to-detail@ek-skills
 ```
 
 Or copy the folder `skills/attention-to-detail` into `~/.claude/skills`.

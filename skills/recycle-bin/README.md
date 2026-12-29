@@ -9,7 +9,7 @@ The skill checks each item first and shows a plan. After the move it reads the b
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
-/plugin install recycle-bin@trust-issues
+/plugin install recycle-bin@ek-skills
 ```
 
 Or copy the folder `skills/recycle-bin` into `~/.claude/skills`. Another tool: tell it to read the `SKILL.md`.

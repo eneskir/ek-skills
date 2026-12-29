@@ -1,15 +1,15 @@
-# Trust Issues
+# EK Skills
 
-Your AI says it is done. Is it?
+Enes Kır's skills for Claude Code, Codex and other AI coding tools.
 
-These 16 skills for Claude Code, Codex and other AI coding tools make an AI try its work before it calls it done, check designs and texts, ask other AIs and keep working while you are away. Take one, or take them all. Each one works alone.
+Your AI says it is done. Is it? These 16 skills make an AI try its work before it calls it done, check designs and texts, ask other AIs and keep working while you are away. Take one, or take them all. Each one works alone.
 
 ## Install
 
 Give this to your AI tool:
 
 ```
-Install the skills from https://github.com/eneskir/trust-issues
+Install the skills from https://github.com/eneskir/ek-skills
 ```
 
 Want only one? Name it: "Install the skill go-wild from ...". Then start a new chat.
@@ -17,14 +17,14 @@ Want only one? Name it: "Install the skill go-wild from ...". Then start a new c
 In Claude Code you can also type it yourself:
 
 ```
-/plugin marketplace add eneskir/trust-issues
-/plugin install everything@trust-issues
+/plugin marketplace add eneskir/ek-skills
+/plugin install everything@ek-skills
 ```
 
 To take only one, put its name in place of `everything`:
 
 ```
-/plugin install swarm@trust-issues
+/plugin install swarm@ek-skills
 ```
 
 **For the AI that installs them:** every folder in [skills](skills) that holds a `SKILL.md` is one skill. Copy the whole folder, under its own name, into the skills folder of the tool you run in: `~/.claude/skills` for Claude Code, `~/.agents/skills` for Codex and most others. Leave out a skill that is already there and say so. Do not change any settings. Only auto-check needs more than its folder, so ask before you connect it: see [Set up all your AI tools](#set-up-all-your-ai-tools).
@@ -72,7 +72,7 @@ To take only one, put its name in place of `everything`:
 Paste this into your AI tool:
 
 ```
-Set up auto-check from https://github.com/eneskir/trust-issues with all its skills. Clone the repo, read skills/auto-check/SKILL.md and follow it.
+Set up auto-check from https://github.com/eneskir/ek-skills with all its skills. Clone the repo, read skills/auto-check/SKILL.md and follow it.
 ```
 
 It connects [auto-check](skills/auto-check) and gives the skills to every AI tool it finds: Claude Code, Codex, Gemini CLI, Antigravity and OpenCode. It shows you what it will change and waits for your yes. If the tool may not edit its own settings, it gives you one command to run.

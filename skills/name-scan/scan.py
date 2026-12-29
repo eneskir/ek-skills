@@ -29,7 +29,7 @@ from typing import NamedTuple
 WIKTIONARY = "https://en.wiktionary.org"
 URBAN = "https://api.urbandictionary.com/v0/define?term="
 # Names the tool and nothing about the person who runs it.
-USER_AGENT = f"trust-issues-name-scan/1.0 Python-urllib/{sys.version_info[0]}.{sys.version_info[1]}"
+USER_AGENT = f"ek-skills-name-scan/1.0 Python-urllib/{sys.version_info[0]}.{sys.version_info[1]}"
 PAUSE = 1  # seconds before every request; requests are never sent side by side
 TRIES = 4
 FIRST_WAIT = 5  # seconds after a refusal that names no time of its own; doubles each time

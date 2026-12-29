@@ -15,7 +15,7 @@ Then your AI tool repeats every finding itself, drops the ones that are not real
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows, and type:
 
 ```
-/plugin install persona-test@trust-issues
+/plugin install persona-test@ek-skills
 ```
 
 Or copy the folder `skills/persona-test` into `~/.claude/skills`.

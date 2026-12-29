@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Notices when a long background job is stuck, so you hear about it after minutes and not at the end.",
   "author": {
-    "name": "Trust Issues"
+    "name": "EK Skills"
   },
   "license": "MIT",
   "keywords": [

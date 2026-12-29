@@ -62,7 +62,7 @@ class SkillTest(unittest.TestCase):
                 plugin = manifest(f"skills/{folder.name}")
                 self.assertEqual(plugin["name"], folder.name)
                 self.assertRegex(plugin["version"], r"^\d+\.\d+\.\d+$")
-                self.assertIn(f"/plugin install {folder.name}@trust-issues\n", read(f"skills/{folder.name}/README.md"))
+                self.assertIn(f"/plugin install {folder.name}@ek-skills\n", read(f"skills/{folder.name}/README.md"))
 
     def test_links(self):
         pages = [ROOT / "README.md", *(ROOT / "skills").rglob("*.md")]

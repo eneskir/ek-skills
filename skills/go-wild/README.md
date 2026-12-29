@@ -17,7 +17,7 @@ Say "go wild check" if you only want to know what is wrong. It then changes noth
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows. Then type:
 
 ```
-/plugin install go-wild@trust-issues
+/plugin install go-wild@ek-skills
 ```
 
 Or copy the folder `skills/go-wild` into `~/.claude/skills`. In another tool, tell it to read `skills/go-wild/SKILL.md`.

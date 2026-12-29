@@ -1,9 +1,9 @@
 {
   "name": "everything",
   "version": "1.1.0",
-  "description": "Installs all the Trust Issues skills at once.",
+  "description": "Installs all of EK Skills at once.",
   "author": {
-    "name": "Trust Issues"
+    "name": "EK Skills"
   },
   "license": "MIT",
   "dependencies": [

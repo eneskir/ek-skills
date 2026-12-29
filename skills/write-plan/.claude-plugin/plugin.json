@@ -2,7 +2,7 @@
   "name": "write-plan",
   "version": "1.0.0",
   "description": "Splits a medium or large job into small phases that each end in something you can see, writes the plan into your project and stops there.",
-  "author": {"name": "Trust Issues"},
+  "author": {"name": "EK Skills"},
   "license": "MIT",
   "keywords": ["plan", "planning", "phases", "scope", "architecture"]
 }

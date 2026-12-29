@@ -9,7 +9,7 @@ It only reads the size and the time of files. It never touches the job itself. I
 In Claude Code, add the list once, as the [main page](../../README.md#install) shows, and type:
 
 ```
-/plugin install is-it-stuck@trust-issues
+/plugin install is-it-stuck@ek-skills
 ```
 
 Or copy the folder `skills/is-it-stuck` into `~/.claude/skills`.
