@@ -102,6 +102,9 @@ def adopt(hooks, config):
     left, taken = {}, []
     for event, groups in hooks.items():
         for g in groups:
+            if event not in ("PreToolUse", "PostToolUse") and g.get("matcher") not in (None, "", "*"):
+                left.setdefault(event, []).append(g)
+                continue
             rest = []
             for h in g.get("hooks", []):
                 found = split(h.get("command", "")) if event in MOMENTS and set(h) <= {"type", "command", "timeout"} else None
@@ -153,7 +156,7 @@ def with_ours(ai, hooks, config):
     looking = LOOKING if ai == "claude" else "Bash|apply_patch|view_image|spawn_agent|mcp__.*(?:browser|chrome|computer|_post|upload|publish|send_message|create_draft).*"
     scripts = [s for s in config.get("scripts", []) if ai in s.get("ai", [ai])]
     early = [s.get("tools") for s in scripts if s["when"] == "before_tool"]
-    looking = "|".join([looking, *sorted({w for t in early for w in (t or "").split("|") if w not in looking.split("|")})]) if all(early) else "*"
+    looking = "|".join([looking, *sorted(set(early) - set(looking.split("|")))]) if all(early) else "*"
     hooks.setdefault("PreToolUse", []).append({"matcher": looking, "hooks": [run]})
     for event in ("UserPromptSubmit", "Stop"):
         hooks.setdefault(event, []).append({"hooks": [run]})

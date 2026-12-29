@@ -126,7 +126,7 @@ def main():
         print("could not check: every row must be an object")
         return 2
     bare = [number for number, item in enumerate(texts or [], 1)
-            if not isinstance(item.get("text") if isinstance(item, dict) else item, (str, int, float))]
+            if type(item.get("text") if isinstance(item, dict) else item) not in (str, int, float)]
     if bare:  # skipping them in silence would call a text read that nobody looked at
         print(f"could not check: {options.texts}: entry {', '.join(map(str, bare[:10]))} is neither a string nor an object with `text`")
         return 2

@@ -1,6 +1,7 @@
 """Reading stored JSON strictly: anything the standard parser would accept loosely is an error."""
 
 import json
+import math
 
 
 class JsonError(ValueError):
@@ -37,6 +38,8 @@ def loads(text):
             stack.extend(value.values())
         elif isinstance(value, list):
             stack.extend(value)
+        elif isinstance(value, float) and not math.isfinite(value):
+            raise JsonError("number too large")
         elif isinstance(value, str):
             try:
                 value.encode("utf-8")

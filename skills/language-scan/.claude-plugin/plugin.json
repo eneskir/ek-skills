@@ -1,6 +1,6 @@
 {
   "name": "language-scan",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Checks that every button, label, picture text and post means the right thing when it is read alone, by somebody who knows nothing about the work.",
   "author": {"name": "EK Skills"},
   "license": "MIT",

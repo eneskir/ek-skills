@@ -223,7 +223,7 @@ def keep(found, place, pictures):
     place.mkdir()
     kept = {}
     for maker, path in found.items():
-        kept[maker] = place / (maker + (".png" if pictures else path.suffix))
+        kept[maker] = place / (maker + (".png" if pictures else path.suffix or ".txt"))
         if pictures:
             with Image.open(path) as picture:
                 clean = ImageOps.exif_transpose(picture).convert("RGBA")

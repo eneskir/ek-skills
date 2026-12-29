@@ -1,6 +1,6 @@
 {
   "name": "name-scan",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Looks up candidate names in Wiktionary for a bad or unwanted meaning in other languages before they are proposed.",
   "author": {"name": "EK Skills"},
   "license": "MIT",

@@ -952,6 +952,22 @@ class ScriptsTest(Case):
 
 
 class InstallTest(Case):
+    def test_hook_patterns(self):
+        self.config(scripts=[{"when": "before_tool", "run": self.script("gate.py", "pass"), "tools": "mcp__(read|edit)"}])
+        self.install("claude", "--write")
+        matcher = self.settings(".claude/settings.json")["hooks"]["PreToolUse"][0]["matcher"]
+        self.assertRegex("mcp__read", matcher)
+        self.assertRegex("mcp__edit", matcher)
+
+    def test_start_matcher(self):
+        path = self.home / ".claude/settings.json"
+        path.parent.mkdir()
+        script = self.script("start.py", "pass")
+        group = {"matcher": "resume", "hooks": [{"type": "command", "command": f'python "{script}"'}]}
+        path.write_text(json.dumps({"hooks": {"SessionStart": [group]}}), encoding="utf-8")
+        self.install("claude", "--adopt", "--write")
+        self.assertIn(group, self.settings(".claude/settings.json")["hooks"]["SessionStart"])
+
     def install(self, *args):
         r = self.python(SKILL / "install.py", *args)
         self.assertEqual(r.returncode, 0, r.stderr)

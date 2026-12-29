@@ -1,3 +1,4 @@
+import contextlib
 import http.server
 import json
 import os
@@ -245,6 +246,19 @@ class Trouble(Session):
 
 
 class Rules(unittest.TestCase):
+    def test_picture_gap(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(use, "windows", return_value=[]):
+            root = Path(folder)
+            (root / "saved").mkdir()
+            (root / "002.png").write_bytes(b"earlier")
+            page = mock.Mock()
+            page.run.side_effect = [[], ""]
+            page.call.return_value = {"data": "YQ=="}
+            with contextlib.redirect_stdout(None):
+                use.show(page, 0, root, {"words": [], "address": "", "windows": 0, "saved": []})
+            self.assertEqual((root / "002.png").read_bytes(), b"earlier")
+            self.assertEqual((root / "003.png").read_bytes(), b"a")
+
     def test_a_helper_that_is_gone(self):
         with socket.socket() as free:
             free.bind(("127.0.0.1", 0))

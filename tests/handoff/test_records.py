@@ -23,6 +23,11 @@ def step(text, **extra):
 
 
 class TextTests(unittest.TestCase):
+    def test_large_number(self):
+        from core import strict_json
+        with self.assertRaises(strict_json.JsonError):
+            strict_json.loads('[1e999]')
+
     def test_limit_counts_encoded_bytes_not_characters(self):
         emoji = "\U0001F600"  # four bytes in UTF-8
         exact = "ş" * ((MAX_TEXT_BYTES - 4) // 2) + emoji

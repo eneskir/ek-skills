@@ -379,8 +379,7 @@ def scan_change(repo, everything, rules, since=None, until="HEAD"):
              "--src-prefix=a/", "--dst-prefix=b/"]
     diff = git(repo, *patch, *paths)
     lines = list(added_in(diff))
-    # Only a change with a binary file in it needs the second look that says which file that is.
-    numbers = names_in(git(repo, *base, "--no-textconv", "--numstat", "-z", *paths)) if b"\nBinary files " in diff else []
+    numbers = names_in(git(repo, *base, "--no-textconv", "--numstat", "-z", *paths))
     # Git looks into a new file unless .gitattributes calls it binary: then a name like notes.png can hold any text.
     # A changed file is binary for git when only its old content was.
     for entry in numbers:

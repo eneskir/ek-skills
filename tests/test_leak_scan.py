@@ -47,6 +47,7 @@ class LeakScanTest(unittest.TestCase):
     def test_a_picture_may_hold_nothing_else(self):
         start, end = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00" + bytes(9), b"\xff\xda\x00\x02\x01\xff\x00\x02\xff\xd9"
         files = {"clean.jpg": start + end, "camera.jpg": start + b"\xff\xe1\x00\x08Exif\x00\x00" + end,
+                 "no-scan.jpg": start + b"\xff\xd9", "other.jpg": start.replace(b"JFIF", b"note") + end,
                  "comment.jpg": start + b"\xff\xfe\x00\x04hi" + end, "attached.jpg": start + end + b"zip",
                  "cut.jpg": start + end[:-2], "text.jpg": b"name", "empty.jpg": b""}
         with tempfile.TemporaryDirectory() as folder:

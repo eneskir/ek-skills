@@ -1,6 +1,6 @@
 {
   "name": "ask-the-crew",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Asks AI tools the same question or runs a council where each makes a version and scores the others without names.",
   "author": {
     "name": "EK Skills"

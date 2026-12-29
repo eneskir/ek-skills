@@ -1,6 +1,6 @@
 {
   "name": "attention-to-detail",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Goes over finished design work for the small things nobody notices at first: uneven gaps, edges that almost line up, stray lines in icons, things that jump. Say \"atd\".",
   "author": {
     "name": "EK Skills"
