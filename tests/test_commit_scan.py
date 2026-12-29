@@ -242,6 +242,12 @@ class RepositoryTest(unittest.TestCase):
         log = self.repo / ".git" / "logs" / "HEAD"
         return len(log.read_text(encoding="utf-8").splitlines()) if log.exists() else 0
 
+    def test_wide_text_with_a_binary_ending(self):
+        self.write({"notes.bin": TOKEN.encode("utf-16")})
+        code, said = self.run_scan()
+        self.assertEqual(code, 1, said)
+        self.assertIn("secret: GitHub token", said)
+
     def test_as_a_program(self):
         """The one test that starts Python: the exit code and the word list in the home folder arrive."""
         self.words("mira\n")

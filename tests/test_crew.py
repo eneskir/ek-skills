@@ -71,6 +71,9 @@ class CrewTest(unittest.TestCase):
                 self.assertEqual(crew.vote(answer, 1), letter)
         self.assertEqual(crew.vote("WINNER: Y", 2), "X")
 
+    def test_only_a_winner_is_a_vote(self):
+        self.assertIsNone(crew.vote("RUNNER-UP: Y\nNONWINNER: X", 1))
+
     def test_swap_needs_both_lines(self):
         with self.assertRaises(SystemExit):
             self.run_crew("X: tea\n", "--swap")
@@ -170,7 +173,7 @@ class LockTest(unittest.TestCase):
         self.assertTrue({"read_file(*)", "write_file(*)", "command(*)", "mcp(*)"} <= set(closed["deny"]))
         for who in ("deepseek", "hy4"):
             command, _, env, files = self.command(who)
-            self.assertEqual(json.loads(files["opencode.json"])["permissions"], [{"action": "*", "resource": "*", "effect": "deny"}])
+            self.assertEqual(json.loads(files["opencode.json"])["permissions"], [{"action": "*", "resource": "*", "effect": "ask"}])
             self.assertIn("OPENCODE_CONFIG_DIR", env)
             self.assertNotIn("--auto", command)
 

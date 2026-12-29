@@ -65,6 +65,33 @@ class CouncilTest(unittest.TestCase):
                 council.table(self.f)
         return out.getvalue()
 
+    def test_a_half_point_is_not_five(self):
+        self.assertEqual(council.scores("SCORE 1: .5 .5 .5", {"1": "a"}, 3), {"a": 0.5})
+
+    def test_no_version_is_silently_replaced(self):
+        self.put(versions__codex="weak")
+        (self.f / "versions/codex.txt").write_text("strong", encoding="utf-8")
+        with self.assertRaisesRegex(SystemExit, "codex"):
+            self.run_it("score")
+
+    def test_bad_text_does_not_cost_a_round(self):
+        self.put(climb__work="middle")
+        (self.f / "climb/work.md").write_bytes(b"\xff")
+        with self.assertRaisesRegex(SystemExit, "UTF-8"):
+            self.run_it("score")
+        self.assertIn("round-1", self.climb("middle"))
+
+    def test_a_rule_inside_the_work_is_not_the_separator(self):
+        work = "Title\n----------------\nBody"
+        with mock.patch.object(crew, "ask", return_value=(work, None)):
+            self.run_it("make")
+        self.assertEqual((self.f / "versions/codex.md").read_text(encoding="utf-8"), work + "\n")
+
+    def test_a_divider_inside_the_work_stays(self):
+        with mock.patch.object(crew, "ask", return_value=("One\n---\nTwo\n---\nI tried this.", None)):
+            self.run_it("make")
+        self.assertEqual((self.f / "versions/codex.md").read_text(encoding="utf-8"), "One\n---\nTwo\n")
+
     def test_make_saves_the_version_without_the_reasons(self):
         self.assertIn("claude: give", self.run_it("make"))
         self.assertEqual((self.f / "versions/codex.md").read_text(encoding="utf-8"), "Hello from a maker\n")

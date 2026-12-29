@@ -152,6 +152,9 @@ def run_script(entry, e):
     out, err = (io.TextIOWrapper(io.BytesIO(), encoding="utf-8", write_through=True) for _ in range(2))
     kept, path, code, crash = (sys.stdin, sys.argv, sys.path[:], set(sys.modules)), str(entry["run"]), 0, None
     sys.stdin, sys.argv = given, [path, *entry.get("args", [])]
+    original = entry.get("was", {}).get("hook", {}).get("command", "")
+    if not re.search(r"\s-\w*[IP]\w*\s", original):
+        sys.path.insert(0, str(Path(path).parent))
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:

@@ -383,14 +383,11 @@ def scan_change(repo, everything, rules, since=None, until="HEAD"):
     numbers = names_in(git(repo, *base, "--no-textconv", "--numstat", "-z", *paths)) if b"\nBinary files " in diff else []
     # Git looks into a new file unless .gitattributes calls it binary: then a name like notes.png can hold any text.
     # A changed file is binary for git when only its old content was.
-    named = "\0".join(name for *_, name in (entry.split("\t", 2) for entry in numbers) if is_binary_name(name) and changed[name] == "A")
-    marks = names_in(git(repo, "check-attr", "-z", "--stdin", "diff", given=named.encode("utf-8"))) if named else []
-    seen_by_git = {name for name, mark in zip(marks[::3], marks[2::3]) if mark in ("unspecified", "set")}
     for entry in numbers:
         added, _, name = entry.split("\t", 2)
         if added != "-" or changed[name] == "D":
             continue
-        data = b"" if name in seen_by_git else (
+        data = (
             (repo / name).read_bytes() if everything else
             git(repo, "cat-file", "blob", (until + ":" if since else ":") + name))
         text = decode(data) if data and not is_binary(name, data) else None

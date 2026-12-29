@@ -1,6 +1,6 @@
 {
   "name": "recycle-bin",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Moves files to the Windows Recycle Bin instead of deleting them for good, and proves that they arrived.",
   "author": {"name": "EK Skills"},
   "license": "MIT",

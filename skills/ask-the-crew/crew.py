@@ -33,8 +33,9 @@ MAX_ARGUMENT = 28000  # a Windows command line ends at 32,767 characters
 ANTIGRAVITY = {"permissions": {"allow": [], "ask": [], "deny": ["read_file(*)", "write_file(*)", "command(*)", "read_url(*)",
                                                              "execute_url(*)", "download_url(*)", "mcp(*)"]},
                "toolPermission": "strict", "enableTerminalSandbox": True}
+# "ask" is refused by itself, as nobody is there to say yes. With "deny" the free models answer "Free usage limit reached".
 OPENCODE = {"share": "disabled", "update": "disable",
-            "permissions": [{"action": "*", "resource": "*", "effect": "deny"}]}
+            "permissions": [{"action": "*", "resource": "*", "effect": "ask"}]}
 
 
 def claude(program, model, question, empty):
@@ -192,7 +193,7 @@ def exchanged(text):
 def vote(answer, turn):
     """X or Y as the first question names them, or None. The last one counts, and a repeated "X or Y" is no vote."""
     # Without the colon, "Y is the clear winner. X could" would be a vote for X.
-    said = re.findall(r"WINNER\W*:(.*)", answer or "", re.I)
+    said = re.findall(r"\bWINNER\W*:(.*)", answer or "", re.I)
     found = said and re.match(r"\W*([XY])\b(?!\W*(?:/|&|\bor\b|\band\b)\W*[XY]\b)(?!\W+or\b)", said[-1], re.I)
     if not found:
         return None

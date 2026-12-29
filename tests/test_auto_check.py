@@ -960,6 +960,34 @@ class InstallTest(Case):
     def settings(self, name):
         return json.loads((self.home / name).read_text(encoding="utf-8"))
 
+    def test_a_neighbouring_hook_survives(self):
+        path = self.home / ".claude/settings.json"
+        path.parent.mkdir()
+        hook = {"command": "python " + (self.home / ".auto-check/app-extra/check.py").as_posix()}
+        before = {"hooks": {"Stop": [{"hooks": [hook]}]}}
+        path.write_text(json.dumps(before), encoding="utf-8")
+        self.install("claude", "--write")
+        self.install("claude", "--remove", "--write")
+        self.assertEqual(self.settings(".claude/settings.json"), before)
+
+    def test_an_existing_script_still_goes_back(self):
+        script = self.script("gate.py", "pass")
+        self.config(scripts=[{"when": "stop", "run": script, "ai": ["claude"]}])
+        path = self.home / ".claude/settings.json"
+        path.parent.mkdir()
+        before = {"hooks": {"Stop": [{"hooks": [{"type": "command", "command": f'python "{script}"'}]}]}}
+        path.write_text(json.dumps(before), encoding="utf-8")
+        self.install("claude", "--adopt", "--write")
+        self.install("claude", "--remove", "--write")
+        self.assertEqual(self.settings(".claude/settings.json"), before)
+
+    def test_a_hook_can_import_its_neighbour(self):
+        self.script("gate_reason.py", "reason = 'wait'")
+        script = self.script("gate.py", "import sys, gate_reason\nsys.stderr.write(gate_reason.reason)\nsys.exit(2)")
+        self.config(scripts=[{"when": "before_tool", "run": script}])
+        r = self.send("claude", {"hook_event_name": "PreToolUse", "tool_name": "Read"})
+        self.assertEqual((r.returncode, r.stderr), (2, "wait"))
+
     def test_every_tool_in_and_out_again(self):
         mine = {"model": "x", "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "mine"}]}]}}
         for folder in (".claude", ".codex", ".gemini/antigravity-cli", ".config/opencode"):

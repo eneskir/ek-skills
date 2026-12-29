@@ -56,6 +56,13 @@ class IsItStuckTest(unittest.TestCase):
         code, said, _ = self.run_watch(1 * SECOND, 1.5 * SECOND, self.log)
         self.assertEqual((code, said.split(":")[0]), (3, "LATE"))
 
+    def test_a_missing_log_is_not_late(self):
+        with (mock.patch.object(is_it_stuck.time, "sleep"),
+              mock.patch.object(is_it_stuck.time, "monotonic", side_effect=[0, 15, 30]),
+              mock.patch.object(is_it_stuck, "reading", side_effect=[{"log": 1}, {}, {}]),
+              contextlib.redirect_stdout(io.StringIO())):
+            self.assertEqual(is_it_stuck.watch(["log"], 0.1, 0.25, 15), 4)
+
     def test_a_path_that_never_appears(self):
         code, said, _ = self.run_watch(10, 1 * SECOND, self.log)
         self.assertEqual((code, said.split(":")[0]), (4, "NOT FOUND"))
