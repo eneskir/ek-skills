@@ -1,6 +1,6 @@
 {
   "name": "is-it-stuck",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Notices when a long background job is stuck, so you hear about it after minutes and not at the end.",
   "author": {
     "name": "EK Skills"

@@ -8,7 +8,7 @@ description: Connects, changes and explains auto-check, the program that watches
 The program is <this folder>/auto_check.py. After setup it runs from `~/.auto-check/app`; the user's own files are in `~/.auto-check`: `checks/`, `config.json`, `jobs.json`, `words.txt`, `decisions.md`, `log.jsonl`. README.md in this folder lists the checks and describes the settings and the check format.
 
 ## Connect
-1. Run `python <this folder>/install.py --skills`. It changes nothing and prints each settings file with its new hooks, and the skills it would add. Skills can be added only from a copy of the whole repository.
+1. Run `python <this folder>/install.py --skills`. It changes nothing and lists the settings files and the skills it would add. Skills can be added only from a copy of the whole repository.
 2. Show the user which files change and what is added, and wait for a yes. These are settings: ask even if you may edit them.
 3. Run it with `--write`. If your tool may not change that settings file, give the user the command instead; do not look for a way around it.
 4. Hook scripts already in Claude Code's settings: offer `--adopt`, and say that they keep their files and that `--remove` puts them back.

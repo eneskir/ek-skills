@@ -391,7 +391,7 @@ def moved(before, after):
 
 
 def tour(page, given, out, measure, address):
-    """What is easily forgotten: other widths, the keyboard, the pointer, and every button once."""
+    """What is easily forgotten: other widths, focus, the pointer and button presses."""
     def ask(script):
         return page.run(f"window.lookTool.{script}")
 
@@ -512,7 +512,7 @@ def main(argv=None):
     parser.add_argument("--pixels", action="store_true", help="also show the enlarged parts as the screen draws them, pixel by pixel")
     parser.add_argument("--measure", action="store_true", help="list edges, gaps, sizes and colours that almost match")
     parser.add_argument("--tour", action="store_true",
-                        help="also look at the page at 768 and 375 wide, reach every control with keyboard and pointer, and press every button once (only in a page from a file)")
+                        help="also look at the page at 768 and 375 wide, check focus and hover for up to 30 kinds of controls, and try up to 30 buttons (local files only)")
     parser.add_argument("--moved", action="store_true", help="list what moved or changed size during the --do steps")
     parser.add_argument("--out", type=Path, help="folder for the pictures")
     given = parser.parse_args(argv)

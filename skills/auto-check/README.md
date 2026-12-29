@@ -22,8 +22,8 @@ It is one program for Claude Code, Codex, Gemini CLI, Antigravity and OpenCode 2
 | **right_skill** | Your message, a command or a changed file fits a skill you have installed. The AI is told to read that skill before it starts, and is sent back if it did not. |
 | **remember** | Your message touches something you decided earlier: the AI gets those lines before it answers. If you state a standing rule, it has to save it. |
 | **new_rules** | After the first message, each chat gets new lines and a count of removed lines from the files below. Long updates are shortened. |
-| **feature_map** | A project has no `FEATURES.md`, the list of what it can do, or the AI changed a screen without looking at that list. |
-| **skill_trial** | It changed a skill, `AGENTS.md` or `CLAUDE.md`, and no fresh AI has tried the new text. |
+| **feature_map** | After a screen change, the project has no `FEATURES.md`, the list of what it can do, or the AI did not look at that list. |
+| **skill_trial** | It added more than 300 characters to `SKILL.md`, `AGENTS.md`, `CLAUDE.md` or `GEMINI.md` and saw no sign of a fresh AI trying the new text. |
 | **plain_words** | Its answer or a page it wrote has words that sound machine-written. |
 | **watch_video** | It is about to show, upload or post a video whose every frame was not checked. `video_check.py` finds movement that runs at a few pictures a second, sudden jumps, moves that start at full speed, flashes, dead time and loud sound, and makes picture sheets that the AI has to open. A choppy or stop-motion look passes when you asked for it: the AI has to quote your words. Only in Claude Code can it see whether the sheets were opened and whether you wrote those words; the other tools are told to do it. Needs ffmpeg, numpy and opencv-python. |
 | **how_long** | Something still runs in the background and it did not say when that will be done. Claude Code only; the other tools do not report what is running. |
@@ -47,7 +47,7 @@ It lists the settings file of every AI tool it finds and changes nothing. When y
 python install.py --skills --write
 ```
 
-- The program is copied to `~/.auto-check` and added to those settings files. A copy of each file is kept beside it with the ending `.before-auto-check`.
+- The program is copied to `~/.auto-check` and added to those settings files. The first time an existing JSON settings file changes, a copy is kept beside it with the ending `.before-auto-check`. The OpenCode plugin file has no backup.
 - `--skills` also gives every tool the skills of [this list](../../README.md) that it does not have yet, so that right_skill has something to point to. Skills you already have stay as they are. Leave some out with `--without swarm handoff`, or leave out `--skills`.
 
 Then start a new chat. **Codex** also asks you to trust the new hooks once: open Settings > Hooks in the app, or type `/hooks` in the terminal.
@@ -66,7 +66,7 @@ In Claude Code you can also install the skill, so that you can say "connect auto
 python install.py claude --adopt --write
 ```
 
-This moves the Python hook scripts in your Claude Code settings into auto-check. They keep their files and give the same answers, but run inside one process. Four small scripts before each command took about 0.6 seconds one by one on a Windows computer, and 0.26 seconds inside auto-check. `--remove` puts them back into the settings.
+This moves simple Python hooks with full script paths from your Claude Code settings into auto-check. Hooks with a filter such as `SessionStart` on resume stay in place. The scripts keep their files but run inside one Python process, so check their answers after the move. Four small scripts before each command took about 0.6 seconds one by one on a Windows computer, and 0.26 seconds inside auto-check. `--remove` puts them back into the settings.
 
 They are listed under `scripts` in `~/.auto-check/config.json`. Add another tool to the `ai` list of a script, and that tool runs it too:
 
@@ -102,7 +102,7 @@ If a file disappears or cannot be read, the hook waits for the next readable cop
 
 ## Your own check
 
-Put a Python file into `~/.auto-check/checks`. This one stops force pushes in every tool:
+Put a Python file into `~/.auto-check/checks`. This one looks for `--force` or `-f` in a push command:
 
 ```python
 """An AI force pushed over a day of work (3 March)."""
@@ -154,7 +154,7 @@ It lists how often each check stepped in during the last 30 days, the loudest fi
 - **It judges by words and file names.** Now and then it sends the AI back for nothing. The AI then says so in one line and stops. The log shows every time it did.
 - **A program that runs an AI for you,** such as `codex exec`, gets only the last message. There a send-back asks for the complete answer again. If auto-check does not notice that a program started the run, set `AUTO_CHECK_SCRIPTED=1` for it.
 - **It uses a little more of your limit.** A turn that is sent back is longer. Switch off what you do not need.
-- **auto-check sends nothing anywhere itself.** The earlier notes that remember finds go to your AI tool together with your message. It needs no account, and no network except to download the skills.
+- **auto-check sends nothing anywhere itself.** The earlier notes that remember finds go to your AI tool together with your message. It needs no account or network. The installer copies skills from the local repository.
 - **Checks and listed scripts are programs** that run with your rights. Add only what you have read.
 
 ## What has been tested

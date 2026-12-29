@@ -13,7 +13,7 @@ The mistake this comes from: a card in a drawing game said "Make it late for wor
 
 ## 1. List the texts
 - Every text a person can see, taken from the finished screen, image or page and not from memory: titles, buttons, small print, labels, numbers with units, words inside drawings, video frames, alt texts.
-- One record per text in a file `language-scan.json`, outside the files that ship: `{"id": "2-1", "where": "second screen, card", "text": "Make it late for work", "lang": "en", "intended": "draw the creature as if it is late for work"}`.
+- One JSON list in `language-scan.json`, with one object per text, outside the files that ship: `[{"id": "2-1", "where": "second screen, card", "text": "Make it late for work", "lang": "en", "intended": "draw the creature as if it is late for work"}]`.
 - Write `intended` first: what the reader should understand or do.
 - A single sentence, such as one post or one button, needs no file and no reader. Do step 2 and answer.
 

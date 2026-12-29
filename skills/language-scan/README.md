@@ -30,7 +30,7 @@ Or copy the folder `skills/language-scan` into `~/.claude/skills`. Another tool:
 - Rude or dark readings, in every language you show
 - Claims without a source
 
-At the end `check.py` compares the list of texts with the scan, so a text that was added or changed later is not forgotten.
+With `--texts`, `check.py` compares the current texts with the scan and flags wording missing from the record.
 
 ## Good to know
 

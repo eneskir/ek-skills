@@ -7,7 +7,7 @@ description: Asks all the other AI tools on this computer (Codex, Claude Code, A
 
 For "make a council" or "council", follow [council.md](council.md) instead of the steps below.
 
-1. **Write the question** to a text file. The others see only this text: no files, no web, no pictures. Say what the thing is, who it is for, what you ask, the form of the answer and a word limit. Describe a picture in words.
+1. **Write the question** to a text file. Send only the question. Codex can also read the user's own `AGENTS.md`. Say what the thing is, who it is for, what you ask, the form of the answer and a word limit. Describe a picture in words.
 2. **Keep private things out.** The text goes to several companies: no personal data, secrets, client names or text from the user's memory or notes.
 3. **Stay neutral.** Never say which option is the user's or yours, and never call one new or final. When you want ideas, ask for theirs first. Show your own only in a second round, and ask them to attack it.
 4. **A choice between two** needs one line `X: ...` and one line `Y: ...`. Ask for a line that starts with `WINNER: ` followed by the letter, then `WHY: `. Run it with `--swap`, so everyone answers twice with the order exchanged.

@@ -70,15 +70,21 @@ class SkillTest(unittest.TestCase):
         for page in pages:
             text = page.read_text(encoding="utf-8")
             self.assertNotIn(chr(0x2014), text, page)
-            for link in re.findall(r"\]\((?!https?://|#)([^)#]+)", text):
+            for link in re.findall(r"\]\((?!https?://)([^)]+)\)", text):
                 with self.subTest(page=page.relative_to(ROOT).as_posix(), link=link):
-                    self.assertTrue((page.parent / link).exists())
+                    path, _, anchor = link.partition("#")
+                    target = page.parent / path if path else page
+                    self.assertTrue(target.exists())
+                    if anchor:
+                        headings = re.findall(r"(?m)^#+ (.+)$", read(target))
+                        self.assertIn(anchor, [re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings])
 
     def test_scripts_named_in_a_skill_exist(self):
         for page in (ROOT / "skills").glob("*/SKILL.md"):
-            for script in re.findall(r"<this folder>/([\w.-]+\.py)", page.read_text(encoding="utf-8")):
+            for script in set(re.findall(r"\b[\w.-]+\.py\b", read(page))):
                 with self.subTest(skill=page.parent.name, script=script):
-                    self.assertTrue((page.parent / script).exists())
+                    folder = ROOT / "skills/ask-the-crew" if page.parent.name == "hill-climb" and script == "council.py" else page.parent
+                    self.assertTrue((folder / script).is_file())
 
 
 if __name__ == "__main__":

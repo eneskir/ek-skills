@@ -7,8 +7,8 @@
     python install.py --skills --write          also gives every tool it finds the skills of this list that it does not have yet
     python install.py --remove --write          disconnects, and gives adopted scripts back; the skills stay
 
-The program is copied to ~/.auto-check/app, so this folder may go afterwards. Run it again after an update. Every settings file it
-changes is copied first, beside the original, with the ending .before-auto-check.
+The program is copied to ~/.auto-check/app, so this folder may go afterwards. Run it again after an update. The first backup of each existing JSON
+settings file is kept beside it with the ending .before-auto-check.
 """
 import argparse
 import ctypes
