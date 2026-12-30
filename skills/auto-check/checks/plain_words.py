@@ -46,5 +46,6 @@ def check(e):
                 found[where] += [hit] if hit not in found[where] else []
     if not found:
         return None
-    return "These words read as machine-made: %s. Say it plainly. Correct the files; for your answer the corrected sentence is enough." % (
-        "; ".join("%s (%s)" % (where, ", ".join(h[:5])) for where, h in list(found.items())[:5]))
+    return "These words read as machine-made: %s. Say it plainly. Correct the files%s" % (
+        "; ".join("%s (%s)" % (where, ", ".join(h[:5])) for where, h in list(found.items())[:5]),
+        " and your answer." if e.ai == "codex" else "; for your answer the corrected sentence is enough.")

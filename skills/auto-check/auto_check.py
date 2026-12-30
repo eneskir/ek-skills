@@ -371,7 +371,7 @@ def main():
         log(ai=ai, when=e.when, session=e.session, folder=e.cwd, by=by, sent_back=r[:300])
     for r in errors:
         log(ai=ai, when=e.when, error=r[:500])
-    out, err, code = answer(ai, e.when, [r for _, r in reasons], texts, errors, e.scripted)
+    out, err, code = answer(ai, e.when, [r for _, r in reasons], texts, errors, e.scripted or ai == "codex" and e.when == "stop")  # the Codex app folds the earlier answer away
     print(out, end="")
     print(err, end="", file=sys.stderr)
     return code
