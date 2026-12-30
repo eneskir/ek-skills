@@ -10,7 +10,7 @@ A rule in an instruction file is a request. The AI reads it at the start and may
 >
 > **AI:** I looked at it on a phone and on a wide screen. On the wide one the last word stood alone on its line; that is fixed. The button does nothing yet.
 
-It is one program for Claude Code, Codex, Gemini CLI, Antigravity and OpenCode 2. However many checks you add, each moment starts one process, and it runs only the checks that belong to that moment.
+It is one program for Claude Code, Codex, Cursor, Gemini CLI, Antigravity and OpenCode 2. However many checks you add, each moment starts one process, and it runs only the checks that belong to that moment.
 
 ## The checks it comes with
 
@@ -162,7 +162,7 @@ It lists how often each check stepped in during the last 30 days, the loudest fi
 - **On old chats:** 2,798 turn ends from two weeks of real work in Claude Code. The AI would have been sent back at 218 of them, 8 in 100. More than half of those were how_long. feature_map was not counted. Of 11 announced steps that keep_going found in an earlier run, 8 were real.
 - **Live on Windows:** Claude Code, OpenCode 2 with its server, and the Antigravity command line were each asked to make or name something. All three read the named skill or decision first, and were sent back at the end. In OpenCode, `opencode run` ends before the AI can go on, so there it only writes to the log.
 - **In Codex:** seen working in real `codex exec` runs, and with made-up events.
-- **Only with made-up events:** Gemini CLI. The Antigravity app has not been tried.
+- **Only with made-up events:** Gemini CLI and Cursor. Cursor uses `~/.cursor/hooks.json` and `~/.cursor/skills`. It can request one follow-up after a completed turn. It temporarily stores the reply under `~/.auto-check/cursor` until the stop event arrives. An interrupted session can leave that file behind. Cursor records prompts but cannot add context through the prompt hook. The Antigravity app has not been tried.
 - **new_rules** was tried with made-up events only.
 - **The automatic tests** run on Windows, macOS and Linux.
 

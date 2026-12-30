@@ -1,7 +1,7 @@
 """One program that every AI tool calls at five moments: at the start, with each message of the user,
 before and after a tool, and at the end of a turn.
 
-    python auto_check.py <claude|codex|gemini|antigravity|opencode>      (the tool sends the event on standard input)
+    python auto_check.py <claude|codex|cursor|gemini|antigravity|opencode>      (the tool sends the event on standard input)
     python auto_check.py --report [days]      how often each check stepped in, and why it exists
 
 It turns the event into one common form, runs only the checks that belong to that moment and answers in the way that tool understands.
@@ -97,6 +97,33 @@ def scripted(ai, raw):
             return '"source":"exec"' in f.readline(4000)
     except OSError:
         return False
+
+
+def cursor_event(raw):
+    """Cursor sends the reply separately from stop. Pair them by conversation and generation."""
+    import hashlib
+
+    event = raw.get("hook_event_name")
+    conversation = raw.get("conversation_id") or raw.get("session_id")
+    generation = raw.get("generation_id")
+    data = dict(raw, session_id=conversation, cwd=raw.get("cwd") or (raw.get("workspace_roots") or [""])[0])
+    data["hook_event_name"] = {"beforeSubmitPrompt": "UserPromptSubmit", "preToolUse": "PreToolUse"}.get(event, "")
+    if not conversation or not generation or event not in ("stop", "afterAgentResponse"):
+        return data
+    key = hashlib.sha256(json.dumps([conversation, generation]).encode()).hexdigest()
+    path = HOME / "cursor" / key
+    if event == "afterAgentResponse":
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        path.write_text(str(raw.get("text") or ""), encoding="utf-8")
+    else:
+        try:
+            data["last_assistant_message"] = path.read_text(encoding="utf-8")
+            path.unlink()
+        except FileNotFoundError:
+            pass
+        if raw.get("status") == "completed" and not raw.get("loop_count"):
+            data["hook_event_name"] = "Stop"
+    return data
 
 
 def common(ai, raw):
@@ -293,6 +320,15 @@ def answer(ai, when, reasons, texts, errors, whole=False):
         reason = first + "".join("\n%d. %s" % (i, r) for i, r in enumerate(reasons, 1)) + last
     if whole and reasons:
         reason += "\nOnly your last message reaches the reader. When this is done, write your complete answer again, not only what changed."
+    if ai == "cursor":
+        reply = {}
+        if when == "prompt":
+            reply = {"continue": True}
+        elif when == "before_tool":
+            reply = {"permission": "deny", "agent_message": reason, "user_message": reason} if reason else {"permission": "allow"}
+        elif when == "stop" and reason:
+            reply = {"followup_message": reason}
+        return json.dumps(reply, ensure_ascii=False), "", 0
     if when == "prompt" and texts:  # the user's message is never blocked, only added to
         said = "\n\n".join(texts)
         if ai == "gemini":
@@ -361,11 +397,11 @@ def main():
         return 0
     try:
         raw = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
-        e = common(ai, raw)
+        e = common(ai, cursor_event(raw) if ai == "cursor" else raw)
         reasons, texts, errors = look(e) if e.when else ([], [], [])
     except Exception as problem:  # never stand in the way because of a mistake in here
         log(ai=ai, error="%s: %s" % (type(problem).__name__, problem))
-        print("{}" if ai in ("antigravity", "opencode") else "", end="")
+        print("{}" if ai in ("antigravity", "opencode", "cursor") else "", end="")
         return 0
     for by, r in reasons:
         log(ai=ai, when=e.when, session=e.session, folder=e.cwd, by=by, sent_back=r[:300])

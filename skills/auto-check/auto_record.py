@@ -229,7 +229,7 @@ class Turn:
 def skill_folder(e, name, own=False):
     """Where a skill is installed for this tool, or None. The user's own copy comes before one that a project brought along; with own=True only that one counts."""
     user, here = e.home.parent, Path(e.cwd or ".")
-    folders = {"claude": [".claude/skills"], "opencode": [".config/opencode/skills", ".agents/skills", ".claude/skills"], "codex": [".agents/skills", ".codex/skills"],
+    folders = {"cursor": [".cursor/skills", ".agents/skills"], "claude": [".claude/skills"], "opencode": [".config/opencode/skills", ".agents/skills", ".claude/skills"], "codex": [".agents/skills", ".codex/skills"],
                "gemini": [".agents/skills", ".gemini/skills"], "antigravity": [".gemini/config/skills", ".agents/skills"]}
     kinds = folders.get(e.ai, [".agents/skills"])
     for f in kinds:

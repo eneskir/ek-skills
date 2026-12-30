@@ -78,7 +78,9 @@ Paste this into your AI tool:
 Set up auto-check from https://github.com/eneskir/ek-skills with all its skills. Clone the repo, read skills/auto-check/SKILL.md and follow it.
 ```
 
-It connects [auto-check](skills/auto-check) and gives the skills to every AI tool it finds: Claude Code, Codex, Gemini CLI, Antigravity and OpenCode. It shows you what it will change and waits for your yes. If the tool may not edit its own settings, it gives you one command to run.
+The setup finds Claude Code, Codex, Cursor, Gemini CLI, Antigravity and OpenCode. It offers to connect [auto-check](skills/auto-check), install skills, share rules through [One Braincell](https://github.com/eneskir/one-braincell) and restore notes or skills from your own private backup. You see the changes before you approve them. If a tool can't edit its settings, you get a command to run.
+
+If two tools share a repository, ask both to [claim it before editing](skills/auto-check/SKILL.md#sharing-a-repository).
 
 You need:
 
