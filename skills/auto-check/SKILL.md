@@ -15,7 +15,7 @@ The program is <this folder>/auto_check.py. After setup it runs from `~/.auto-ch
 5. Finish with only the steps the user still needs to take. Include sign-in where needed, hook trust (Codex Settings > Hooks or `/hooks`) and starting new chats. To test, ask the tool to end with "Next I'll write the second file." and check whether it continues.
 
 ## Sharing a repository
-When two tools may work in the same Git repository, give each session a unique ID and run `python <this folder>/claim.py take <id>` before editing. Stop on any failure. Run `python <this folder>/claim.py release <id>` only after all writes finish. Use `status` to check ownership. Keep the ID for recovery after a crash. This voluntary lock covers every linked worktree and only works if both tools use it.
+When two tools may work in the same Git repository, give each session a unique ID and run `python <this folder>/claim.py take <id>` before editing. Stop on any failure. If it says the folder is not in a Git repository, run it from that repository. Run `python <this folder>/claim.py release <id>` only after all writes finish. Use `status` to check ownership. Keep the ID for recovery after a crash. This voluntary lock covers every linked worktree and only works if both tools use it.
 
 ## Add a check for a mistake that keeps coming back
 1. See whether a check in README.md already covers it and only needs a word, a job or a folder in the user's own settings.
