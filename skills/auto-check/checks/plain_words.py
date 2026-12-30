@@ -1,4 +1,4 @@
-"""Finds words that make a text look machine-made, in the answer and in the changed files that people read.
+"""Finds words that make a text look machine-made, in the changed files that people read. Never in the answer in the chat.
 
 Only what can be found by searching. Whether a text is clear and natural needs a reader; that is the skill language-scan.
 Your own words go into ~/.auto-check/words.txt, one regular expression on each line. Reads English and Turkish.
@@ -39,13 +39,12 @@ def check(e):
     own = e.home / "words.txt"
     words = WORDS + ([w for w in map(str.strip, own.read_text(encoding="utf-8-sig").splitlines()) if w and w[0] != "#"] if own.exists() else [])
     found = {}
-    for where, text in [("your answer", "" if e.scripted else e.text), *([] if e.busy else [(record.name(p), visible(t)) for p, t in e.turn.added(READ_BY_PEOPLE)])]:
+    for where, text in [] if e.busy else [(record.name(p), visible(t)) for p, t in e.turn.added(READ_BY_PEOPLE)]:
         for hit in hits(text, words):
             if hit != "a long dash" or e.config.get("long_dash") != "fine":
                 found.setdefault(where, [])
                 found[where] += [hit] if hit not in found[where] else []
     if not found:
         return None
-    return "These words read as machine-made: %s. Say it plainly. Correct the files%s" % (
-        "; ".join("%s (%s)" % (where, ", ".join(h[:5])) for where, h in list(found.items())[:5]),
-        " and your answer." if e.ai == "codex" else "; for your answer the corrected sentence is enough.")
+    return "These words read as machine-made: %s. Say it plainly in the files." % (
+        "; ".join("%s (%s)" % (where, ", ".join(h[:5])) for where, h in list(found.items())[:5]))

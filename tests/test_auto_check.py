@@ -100,16 +100,13 @@ class ScriptedTest(Case):
     def test_the_whole_answer_is_asked_for_again(self):
         self.assertIn("complete answer again", self.codex("exec", GOES_ON))
         self.assertIn("complete answer again", self.codex("vscode", GOES_ON), "the Codex app folds the earlier answer away")
-        said = self.codex("vscode", "This is a seamless result.")
-        self.assertIn("complete answer again", said)
-        self.assertNotIn("is enough", said)
         self.assertNotIn("complete answer again", self.stop(GOES_ON), "Claude shows both answers")
         self.env["AUTO_CHECK_SCRIPTED"] = "1"
         self.assertIn("complete answer again", self.codex("vscode", GOES_ON))
 
     def test_words_of_the_answer_alone_send_nobody_back(self):
-        self.assertEqual(self.codex("exec", "This is a seamless result."), "")
-        self.assertIn("machine-made", self.codex("vscode", "This is a seamless result."))
+        for source in ("exec", "vscode"):
+            self.assertEqual(self.codex(source, "This is a seamless result " + chr(0x2014) + " done."), "")
 
 
 class TryItTest(Case):
@@ -625,8 +622,7 @@ class OtherChecksTest(Case):
 
     def test_machine_made_words(self):
         self.only("plain_words")
-        self.assertIn("seamless", self.stop("It gives a seamless start."))
-        self.assertIsNone(self.stop("I removed the word \"seamless\"."))
+        self.assertIsNone(self.stop("It gives a seamless start " + chr(0x2014) + " done."), "the answer in the chat is never sent back for its words")
         self.tool("Write", file_path="/site/index.html", content='<p class="seamless">Unleash your day</p>')
         found = self.stop("The page is in.")
         self.assertIn("index.html («Unleash»)", found)
