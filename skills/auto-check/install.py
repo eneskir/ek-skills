@@ -61,6 +61,7 @@ def tools():
     gemini = USER / ".gemini"
     code = Path(os.environ.get("OPENCODE_CONFIG_DIR") or USER / ".config/opencode")
     return {"claude": (USER / ".claude", USER / ".claude/settings.json"), "codex": (USER / ".codex", USER / ".codex/hooks.json"),
+            "cursor": (USER / ".cursor", USER / ".cursor/hooks.json"),
             "gemini": (gemini / "settings.json", gemini / "settings.json"),
             "antigravity": (gemini / "antigravity-cli", gemini / "config/hooks.json"),
             "opencode": (code, code / "plugins/auto-check/index.js")}
@@ -178,6 +179,26 @@ def new_text(ai, path, config, a):
         python = shutil.which("python") or shutil.which("python3") or sys.executable
         return (HERE / "opencode.js").read_text(encoding="utf-8").replace("__PYTHON__", slashes(python)).replace("__PROGRAM__", slashes(APP / "auto_check.py"))
     data = load(path)
+    if ai == "cursor":
+        if data.get("version", 1) != 1:
+            raise ValueError("Unsupported Cursor hooks version")
+        hooks = data.setdefault("hooks", {})
+        for event in ("beforeSubmitPrompt", "preToolUse", "afterAgentResponse", "stop"):
+            kept = [item for item in hooks.get(event, []) if not is_ours(item)]
+            if not a.remove:
+                entry = {"command": command(ai)}
+                if event == "stop":
+                    entry["loop_limit"] = 1
+                kept.append(entry)
+            if kept:
+                hooks[event] = kept
+            else:
+                hooks.pop(event, None)
+        if not a.remove:
+            data["version"] = 1
+        elif not hooks and not set(data) - {"version", "hooks"}:
+            return None
+        return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     if ai == "antigravity":
         data.pop("auto-check", None)
         run = {"type": "command", "command": command(ai), "timeout": 60}
@@ -224,7 +245,9 @@ def left_out(folder, names):
 
 
 def add_skills(chosen, leave_out, write):
-    places = [USER / f for f in ([".claude/skills"] if "claude" in chosen else []) + ([".agents/skills"] if set(chosen) - {"claude"} else [])]
+    places = [USER / f for f in ([".claude/skills"] if "claude" in chosen else []) + ([".agents/skills"] if set(chosen) - {"claude", "cursor"} else [])]
+    if "cursor" in chosen:
+        places.append(USER / ".cursor/skills")
     skills = [(n, s) for n, s in skill_list() if n not in leave_out]
     if not skills:
         print("Skills: run this from a copy of the whole repository, there is no list beside it.")
@@ -248,7 +271,7 @@ def main(argv=None):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("tools", nargs="*", metavar="tool", help="claude, codex, gemini, antigravity, opencode; none: all that are found")
+    p.add_argument("tools", nargs="*", metavar="tool", help="claude, codex, cursor, gemini, antigravity, opencode; none: all that are found")
     p.add_argument("--write", action="store_true")
     p.add_argument("--adopt", action="store_true")
     p.add_argument("--remove", action="store_true")
@@ -301,8 +324,10 @@ def main(argv=None):
         add_skills(chosen, a.without, a.write)
     if a.write and not a.remove and "codex" in chosen:
         print("Codex runs new hooks only after you trust them: in the app open Settings > Hooks, in the terminal type /hooks.")
-    if os.name == "nt" and not a.remove and set(chosen) & {"codex", "gemini", "antigravity"} and not python_for("codex"):
+    if os.name == "nt" and not a.remove and set(chosen) & {"codex", "cursor", "gemini", "antigravity"} and not python_for("codex"):
         print("Python is in a folder with a space in its name, so these tools start it only by its name. Do not open a project there that brings its own python.exe.")
+    if a.write and not a.remove:
+        print("Sign in to any tools you haven't signed in to yet. Review hook trust prompts and start new chats.")
     if not a.write:
         print("Nothing was changed. Add --write to do it.")
     return 0
