@@ -13,8 +13,15 @@ def main():
     args = parser.parse_args()
     if args.action != "status" and not (args.session or "").strip():
         parser.error("Give a unique session ID")
-    git = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                         capture_output=True, text=True, check=True)
+    try:
+        git = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                             capture_output=True, text=True)
+    except FileNotFoundError:
+        print("Git is not installed. Install Git, then run claim.py from the repository you want to edit.")
+        return 1
+    if git.returncode != 0:
+        print("This folder is not in a Git repository. Run claim.py from the repository you want to edit.")
+        return 1
     db = Path(git.stdout.strip()) / "auto-check-owner.sqlite"
     if args.action == "status" and not db.exists():
         print("Free")

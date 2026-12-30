@@ -71,3 +71,12 @@ class Setup(unittest.TestCase):
         self.call("claim.py", "release", "b", cwd=other, code=1)
         self.call("claim.py", "release", "a")
         self.call("claim.py", "take", "b", cwd=other)
+
+    def test_claim_outside_git(self):
+        result = subprocess.run(
+            [sys.executable, "-I", "-X", "utf8", SKILL / "claim.py", "status"],
+            cwd=self.home, env=self.env, text=True, encoding="utf-8", capture_output=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("not in a Git repository", result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertNotIn("Traceback", result.stdout)
