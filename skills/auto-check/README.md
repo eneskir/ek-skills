@@ -24,7 +24,7 @@ It is one program for Claude Code, Codex, Gemini CLI, Antigravity and OpenCode 2
 | **new_rules** | After the first message, each chat gets new lines and a count of removed lines from the files below. Long updates are shortened. |
 | **feature_map** | After a screen change, the project has no `FEATURES.md`, the list of what it can do, or the AI did not look at that list. |
 | **skill_trial** | It added more than 300 characters to `SKILL.md`, `AGENTS.md`, `CLAUDE.md` or `GEMINI.md` and saw no sign of a fresh AI trying the new text. |
-| **plain_words** | Its answer or a page it wrote has words that sound machine-written. |
+| **plain_words** | A page or text file it wrote for people has words that sound machine-written. Its answers in the chat are left alone. |
 | **watch_video** | It is about to show, upload or post a video whose every frame was not checked. `video_check.py` finds movement that runs at a few pictures a second, sudden jumps, moves that start at full speed, flashes, dead time and loud sound, and makes picture sheets that the AI has to open. A choppy or stop-motion look passes when you asked for it: the AI has to quote your words. Only in Claude Code can it see whether the sheets were opened and whether you wrote those words; the other tools are told to do it. Needs ffmpeg, numpy and opencv-python. |
 | **how_long** | Something still runs in the background and it did not say when that will be done. Claude Code only; the other tools do not report what is running. |
 | **do_it_yourself** | It hands you a list of clicks that it could do itself. |
