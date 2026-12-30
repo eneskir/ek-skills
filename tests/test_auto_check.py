@@ -99,7 +99,11 @@ class ScriptedTest(Case):
 
     def test_the_whole_answer_is_asked_for_again(self):
         self.assertIn("complete answer again", self.codex("exec", GOES_ON))
-        self.assertNotIn("complete answer again", self.codex("vscode", GOES_ON))
+        self.assertIn("complete answer again", self.codex("vscode", GOES_ON), "the Codex app folds the earlier answer away")
+        said = self.codex("vscode", "This is a seamless result.")
+        self.assertIn("complete answer again", said)
+        self.assertNotIn("is enough", said)
+        self.assertNotIn("complete answer again", self.stop(GOES_ON), "Claude shows both answers")
         self.env["AUTO_CHECK_SCRIPTED"] = "1"
         self.assertIn("complete answer again", self.codex("vscode", GOES_ON))
 
