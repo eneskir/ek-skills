@@ -61,7 +61,8 @@ def frames(path):
     if len(out) < promised * 0.99 - 2:
         sys.exit("only %d of %d frames can be read, the file is damaged or not finished: %s" % (len(out), promised, path))
     line = np.linspace(times[0], times[-1], len(times))  # where the frames would be at one rate; a slower and a faster part leave it
-    if not fps > 0 or max(np.diff(times)) > 1900 / fps or max(abs(times - line)) > max(150, 1900 / fps):
+    # Stamps that never move forward were not read. A flat line would look perfectly even.
+    if not fps > 0 or times[-1] <= times[0] or max(np.diff(times)) > 1900 / fps or max(abs(times - line)) > max(150, 1900 / fps):
         sys.exit("the time between the frames is not always the same, so nothing can be measured. Make a copy with a fixed rate (ffmpeg -i in.mp4 -r 60 out.mp4), then check and show that copy: " + str(path))
     return fps, np.stack(out)
 
