@@ -199,6 +199,14 @@ class NameTest(unittest.TestCase):
             rows = json.loads(target.read_text(encoding="utf-8"))
         self.assertEqual([(row["name"], len(row["meanings"]), row["failed"]) for row in rows], [("Gorp", 7, []), ("Zelvaro", 0, [])])
 
+    def test_a_json_file_that_cannot_be_written_is_not_a_meaning(self):
+        with tempfile.TemporaryDirectory() as folder, Net():
+            try:
+                code, said = run("Zelvaro", "--json", folder)  # the folder exists, so the path check passes; writing a folder fails
+            except OSError:
+                self.fail("a --json path that cannot be written raises, and the process then exits 1, which means a meaning was found")
+        self.assertEqual(code, 64, said)
+
     def test_wrong_use_is_not_mistaken_for_a_failed_lookup(self):
         with Net() as net:
             for arguments in ([], [" "], ["x" * 101], ["a", "--json", "absent-folder/out.json"]):

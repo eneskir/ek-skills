@@ -826,6 +826,46 @@ class VideoTest(Case):
                 self.assertRegex(r.stderr, "can be read|not always the same|cannot open")
         self.assertFalse(list((self.home / ".auto-check").glob("videos/*/report.json")))
 
+    def test_frame_times_that_never_move_are_refused(self):
+        import cv2
+        import numpy as np
+        import video_check
+
+        picture = np.zeros((8, 8, 3), np.uint8)
+
+        class Film:
+            def __init__(self, step):
+                self.step, self.left, self.n = step, 6, 0
+
+            def isOpened(self):
+                return True
+
+            def get(self, prop):
+                if prop == cv2.CAP_PROP_FPS:
+                    return 30.0
+                if prop == cv2.CAP_PROP_FRAME_COUNT:
+                    return 6
+                if prop == cv2.CAP_PROP_POS_MSEC:
+                    return self.n * self.step
+                return 0.0
+
+            def read(self):
+                if not self.left:
+                    return False, None
+                self.left -= 1
+                self.n += 1
+                return True, picture.copy()
+
+        with self.subTest("stuck"):
+            with unittest.mock.patch.object(video_check.cv2, "VideoCapture", return_value=Film(0)):
+                with self.assertRaises(SystemExit) as caught:
+                    video_check.frames("stuck.mp4")
+            self.assertIn("not always the same", str(caught.exception.code))
+        with self.subTest("steady"):
+            with unittest.mock.patch.object(video_check.cv2, "VideoCapture", return_value=Film(1000 / 30)):
+                fps, frames = video_check.frames("steady.mp4")
+            self.assertEqual((fps, len(frames)), (30.0, 6))
+
     def test_a_link_in_the_answer_counts_from_the_working_folder(self):
         self.video("my film.mp4", 8)
         for link in ("my%20film.mp4", "<my film.mp4>"):

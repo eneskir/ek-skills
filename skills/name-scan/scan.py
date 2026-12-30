@@ -486,7 +486,11 @@ def main():
           + (". Slang: Urban Dictionary, unofficial" if urban else ""))
     if options.json:
         rows = [{**result._asdict(), "meanings": [meaning._asdict() for meaning in result.meanings]} for result in results]
-        options.json.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        try:
+            options.json.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        except OSError as error:  # an uncaught error leaves with 1, which means "a meaning was found"
+            print(f"the --json file could not be written: {error}", file=sys.stderr)
+            return 64
     missing = [result.name for result in results if result.failed]
     if missing:
         print("NOT MEASURED, do not call these names clean: " + ", ".join(missing))
