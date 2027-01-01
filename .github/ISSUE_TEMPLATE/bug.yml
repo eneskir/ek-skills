@@ -1,0 +1,18 @@
+name: Report a problem
+description: What happened and what did you expect?
+body:
+  - type: markdown
+    attributes:
+      value: Use invented examples. Report security problems privately on the Security tab.
+  - type: input
+    id: skill
+    attributes:
+      label: Skill and AI tool
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
