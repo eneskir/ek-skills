@@ -58,9 +58,11 @@ def command(ai):
 
 
 def tools():
+    claude = Path(os.environ.get("CLAUDE_CONFIG_DIR") or USER / ".claude")
+    codex = Path(os.environ.get("CODEX_HOME") or USER / ".codex")
     gemini = USER / ".gemini"
     code = Path(os.environ.get("OPENCODE_CONFIG_DIR") or USER / ".config/opencode")
-    return {"claude": (USER / ".claude", USER / ".claude/settings.json"), "codex": (USER / ".codex", USER / ".codex/hooks.json"),
+    return {"claude": (claude, claude / "settings.json"), "codex": (codex, codex / "hooks.json"),
             "cursor": (USER / ".cursor", USER / ".cursor/hooks.json"),
             "gemini": (gemini / "settings.json", gemini / "settings.json"),
             "antigravity": (gemini / "antigravity-cli", gemini / "config/hooks.json"),
@@ -102,15 +104,17 @@ def adopt(hooks, config):
     """Moves plain Python hook scripts from Claude Code's settings into auto-check's own list."""
     left, taken = {}, []
     for event, groups in hooks.items():
-        for g in groups:
+        for group_index, g in enumerate(groups):
+            start = len(taken)
             if event not in ("PreToolUse", "PostToolUse") and g.get("matcher") not in (None, "", "*"):
                 left.setdefault(event, []).append(g)
                 continue
             rest = []
-            for h in g.get("hooks", []):
+            for index, h in enumerate(g.get("hooks", [])):
                 found = split(h.get("command", "")) if event in MOMENTS and set(h) <= {"type", "command", "timeout"} else None
                 if found:
                     entry = {"when": MOMENTS[event], "run": found[0], "ai": ["claude"], "was": {"event": event, "matcher": g.get("matcher"), "hook": h}}
+                    entry["was"].update(group=group_index, index=index, meta={k: v for k, v in g.items() if k != "hooks"})
                     if found[1]:
                         entry["args"] = found[1]
                     if g.get("matcher") not in (None, "", "*"):
@@ -118,6 +122,8 @@ def adopt(hooks, config):
                     taken.append(entry)
                 else:
                     rest.append(h)
+            if not rest and len(taken) > start:
+                taken[start]["was"]["whole"] = True
             if rest:
                 left.setdefault(event, []).append({**g, "hooks": rest})
     def same(s):
@@ -135,11 +141,22 @@ def adopt(hooks, config):
 
 
 def give_back(hooks, config):
-    for s in config.get("scripts", []):
+    def position(s):
+        was = s.get("was", {})
+        return was.get("group", -1), was.get("index", -1)
+    for s in sorted(config.get("scripts", []), key=position):
         was = s.get("was")
         if was:
-            group = {"hooks": [was["hook"]]}
-            hooks.setdefault(was["event"], []).append({"matcher": was["matcher"], **group} if was["matcher"] is not None else group)
+            groups = hooks.setdefault(was["event"], [])
+            if "group" in was:
+                pos = was["group"]
+                meta = was["meta"]
+                if was.get("whole") or pos >= len(groups) or {k: v for k, v in groups[pos].items() if k != "hooks"} != meta:
+                    groups.insert(pos, {**meta, "hooks": []})
+                groups[min(pos, len(groups) - 1)]["hooks"].insert(was["index"], was["hook"])
+            else:  # installations made before group positions were recorded
+                group = {"hooks": [was["hook"]]}
+                groups.append({"matcher": was["matcher"], **group} if was["matcher"] is not None else group)
             if s.pop("keep", False):
                 del s["was"]
     config["scripts"] = [s for s in config.get("scripts", []) if "was" not in s]
@@ -174,10 +191,11 @@ def with_ours(ai, hooks, config):
 def new_text(ai, path, config, a):
     """The file as it will be; None when nothing of it should stay."""
     if ai == "opencode":
-        if a.remove:
-            return None
         python = shutil.which("python") or shutil.which("python3") or sys.executable
-        return (HERE / "opencode.js").read_text(encoding="utf-8").replace("__PYTHON__", slashes(python)).replace("__PROGRAM__", slashes(APP / "auto_check.py"))
+        generated = (HERE / "opencode.js").read_text(encoding="utf-8").replace("__PYTHON__", slashes(python)).replace("__PROGRAM__", slashes(APP / "auto_check.py"))
+        if path.exists() and path.read_text(encoding="utf-8") != generated:
+            raise ValueError(f"Review the existing OpenCode plugin before continuing: {path}")
+        return None if a.remove else generated
     data = load(path)
     if ai == "cursor":
         if data.get("version", 1) != 1:
@@ -200,11 +218,15 @@ def new_text(ai, path, config, a):
             return None
         return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     if ai == "antigravity":
-        data.pop("auto-check", None)
         run = {"type": "command", "command": command(ai), "timeout": 60}
-        if not a.remove:
-            data["auto-check"] = {"PreToolUse": [{"matcher": "run_command|write_file|edit_file|invoke_subagent|browser_.*|.*(?:_post|upload|publish|send_message|create_draft).*", "hooks": [run]}],
-                                  "PreInvocation": [run], "Stop": [run]}
+        generated = {"PreToolUse": [{"matcher": "run_command|write_file|edit_file|invoke_subagent|browser_.*|.*(?:_post|upload|publish|send_message|create_draft).*", "hooks": [run]}],
+                     "PreInvocation": [run], "Stop": [run]}
+        if "auto-check" in data and data["auto-check"] != generated:
+            raise ValueError(f"Review the existing Antigravity auto-check entry before continuing: {path}")
+        if a.remove:
+            data.pop("auto-check", None)
+        else:
+            data["auto-check"] = generated
     else:
         hooks = without_ours(data.get("hooks", {}))
         if ai == "claude" and a.remove:
@@ -244,19 +266,61 @@ def left_out(folder, names):
     return unwanted | {n for n in names if os.path.islink(os.path.join(folder, n))}
 
 
-def add_skills(chosen, leave_out, write):
-    places = [USER / f for f in ([".claude/skills"] if "claude" in chosen else []) + ([".agents/skills"] if set(chosen) - {"claude", "cursor"} else [])]
+def skill_files(source):
+    for parent, dirs, files in os.walk(source):
+        ignored = left_out(parent, dirs + files)
+        dirs[:] = [n for n in dirs if n not in ignored]
+        for name in files:
+            if name not in ignored:
+                yield (Path(parent) / name).relative_to(source)
+
+
+def add_skills(chosen, leave_out, write, repair=False):
+    places = [tools()["claude"][0] / "skills"] if "claude" in chosen else []
+    if set(chosen) - {"claude", "cursor"}:
+        places.append(USER / ".agents/skills")
     if "cursor" in chosen:
         places.append(USER / ".cursor/skills")
     skills = [(n, s) for n, s in skill_list() if n not in leave_out]
     if not skills:
         print("Skills: run this from a copy of the whole repository, there is no list beside it.")
         return
+    plan = []
     for place in places:
-        missing = [(n, s) for n, s in skills if not any((place / x / "SKILL.md").exists() for x in with_others(n))]
-        print("skills in %s: %s %s" % (slashes(place), "added" if write else "would add", ", ".join(n for n, _ in missing) or "none"))
-        for name, source in missing if write else []:
-            shutil.copytree(source, place / name, ignore=left_out)
+        missing = []
+        for name, source in skills:
+            dest = place / name
+            if not dest.exists() and any((place / alias / "SKILL.md").exists() for alias in with_others(name)[1:]):
+                continue
+            if dest.resolve() != place.resolve() / name:
+                print("Review linked skill separately:", dest)
+                continue
+            if dest.exists() and not dest.is_dir():
+                raise ValueError(f"Expected a skill directory: {dest}")
+            if not dest.exists():
+                missing.append(name)
+            for rel in skill_files(source):
+                target = dest / rel
+                if target.resolve() != dest.resolve() / rel:
+                    raise ValueError(f"Review linked file: {target}")
+                if target.is_file():
+                    if target.read_bytes() != (source / rel).read_bytes():
+                        print("Different file kept:", target)
+                    continue
+                if target.exists() or any(p.is_file() for p in target.parents):
+                    raise ValueError(f"Conflicting skill path: {target}")
+                if dest.exists():
+                    print("Missing file:", target)
+                    if not repair:
+                        continue
+                plan.append((source / rel, target))
+        print("skills in %s: %s %s" % (slashes(place), "adding" if write else "would add", ", ".join(missing) or "none"))
+    if write:
+        for source, target in plan:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with source.open("rb") as src, target.open("xb") as dst:
+                shutil.copyfileobj(src, dst)
+            shutil.copymode(source, target)
 
 
 def save(path, text):
@@ -276,6 +340,7 @@ def main(argv=None):
     p.add_argument("--adopt", action="store_true")
     p.add_argument("--remove", action="store_true")
     p.add_argument("--skills", action="store_true")
+    p.add_argument("--repair", action="store_true", help="add missing files to existing skills, keeping edits")
     p.add_argument("--without", nargs="+", default=[], metavar="skill", help="skills that --skills leaves out")
     a = p.parse_args(argv)
     known = tools()
@@ -287,6 +352,10 @@ def main(argv=None):
         return 1
     config = load(HOME / "config.json")
     plan = [(ai, known[ai][1], new_text(ai, known[ai][1], config, a)) for ai in chosen]
+    if a.repair and (not a.skills or a.remove):
+        p.error("--repair requires --skills and cannot be combined with --remove")
+    if a.skills and not a.remove:
+        add_skills(chosen, a.without, a.write, a.repair)
     if a.write and not a.remove and HERE != APP:
         fresh = APP.with_name("app.new")
         shutil.rmtree(fresh, ignore_errors=True)
@@ -310,7 +379,7 @@ def main(argv=None):
             if not same and ai != "opencode" and text:
                 print(json.dumps({k: v for k, v in json.loads(text).items() if k in ("hooks", "auto-check")}, ensure_ascii=False, indent=2))
             continue
-        if before is not None and ai != "opencode":
+        if before is not None:
             kept = path.with_name(path.name + ".before-auto-check")
             if not kept.exists():
                 shutil.copy2(path, kept)
@@ -320,8 +389,6 @@ def main(argv=None):
             save(path, text)
     if a.write and a.remove:  # last: until the scripts are back in the settings, only this file knows them
         save_config()
-    if a.skills and not a.remove:
-        add_skills(chosen, a.without, a.write)
     if a.write and not a.remove and "codex" in chosen:
         print("Codex runs new hooks only after you trust them: in the app open Settings > Hooks, in the terminal type /hooks.")
     if os.name == "nt" and not a.remove and set(chosen) & {"codex", "cursor", "gemini", "antigravity"} and not python_for("codex"):
@@ -334,4 +401,7 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (ValueError, OSError) as error:
+        sys.exit(str(error))

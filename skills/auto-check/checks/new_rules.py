@@ -13,7 +13,7 @@ WHEN = ["prompt", "stop"]
 NAMES = {"claude": ["CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md"], "gemini": ["GEMINI.md"],
          "antigravity": ["GEMINI.md", "AGENTS.md", ".agents/GEMINI.md", ".agents/AGENTS.md"]}
 CODE = re.compile(r"(?ms)^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)|`[^`\n]*`")
-BROUGHT = re.compile(r"(?<!\S)@([^\s`]+)")
+BROUGHT = re.compile(r"(?<!\S)@((?:\\ |[^\s`])+)")
 LINE, ALL = 1000, 4000  # characters shown of one line and of everything
 
 
@@ -26,6 +26,9 @@ def text(path):
 
 def sources(e, user, here):
     folders = [here, *here.parents] if here else []
+    if e.ai == "cursor":
+        # Cursor cannot receive prompt context. Do not read a different tool's rules.
+        return
     if e.ai == "codex":
         home = Path(os.environ.get("CODEX_HOME") or user / ".codex")
         yield home / "AGENTS.override.md", home / "AGENTS.md"
@@ -86,7 +89,7 @@ def files(e):
             yield path.as_posix(), said
             if e.ai in ("claude", "gemini"):
                 for name in BROUGHT.findall(CODE.sub(" ", said)):
-                    child = path.parent / os.path.expanduser(name)
+                    child = path.parent / os.path.expanduser(name.replace("\\ ", " "))
                     if limit is None or child.resolve().is_relative_to(limit):
                         todo.append(((child,), limit))
             break

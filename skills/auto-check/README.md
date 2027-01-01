@@ -47,7 +47,7 @@ It lists the settings file of every AI tool it finds and changes nothing. When y
 python install.py --skills --write
 ```
 
-- The program is copied to `~/.auto-check` and added to those settings files. The first time an existing JSON settings file changes, a copy is kept beside it with the ending `.before-auto-check`. The OpenCode plugin file has no backup.
+- The program is copied to `~/.auto-check` and added to those settings files. The first time an existing JSON settings file changes, a copy is kept beside it with the ending `.before-auto-check`. OpenCode also keeps a copy before removal. Setup stops if an existing OpenCode plugin or Antigravity entry differs from what it would install.
 - `--skills` also gives every tool the skills of [this list](../../README.md) that it does not have yet, so that right_skill has something to point to. Skills you already have stay as they are. Leave some out with `--without swarm handoff`, or leave out `--skills`.
 
 Then start a new chat. **Codex** also asks you to trust the new hooks once: open Settings > Hooks in the app, or type `/hooks` in the terminal.
@@ -167,3 +167,9 @@ It lists how often each check stepped in during the last 30 days, the loudest fi
 - **The automatic tests** run on Windows, macOS and Linux.
 
 License: [MIT](../../LICENSE).
+
+## Repair an installation
+
+From the full repository, run `python install.py --skills --repair`. Review missing files and files marked different. Repeat with `--write` to add missing files. Existing skill files stay as they are. Compare changed files before updating them by hand. Review linked folders separately.
+
+Custom Claude and Codex profiles use `CLAUDE_CONFIG_DIR` and `CODEX_HOME` for settings. Cursor cannot receive prompt updates, so the rule watcher skips Cursor. Current Claude installations remember hook order when adopting scripts. Older installations may lack that information.

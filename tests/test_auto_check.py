@@ -992,6 +992,48 @@ class ScriptsTest(Case):
 
 
 class InstallTest(Case):
+    def test_refuse_custom_plugin_or_entry_before_any_write(self):
+        for tool, file, raw in [
+                ("opencode", ".config/opencode/plugins/auto-check/index.js", "// my plugin"),
+                ("antigravity", ".gemini/config/hooks.json", '{"auto-check":{"local":true}}')]:
+            path = self.home / file
+            path.parent.mkdir(parents=True)
+            path.write_text(raw, encoding="utf-8")
+            for args in ([], ["--remove"]):
+                self.assertNotEqual(self.python(SKILL / "install.py", "codex", tool, *args, "--write").returncode, 0)
+                self.assertEqual(path.read_text(encoding="utf-8"), raw)
+                self.assertFalse((self.home / ".codex/hooks.json").exists())
+
+    def test_custom_profiles(self):
+        self.env.update(CODEX_HOME=str(self.home / "code"), CLAUDE_CONFIG_DIR=str(self.home / "cc"))
+        self.install("claude", "codex", "--write")
+        self.assertTrue((self.home / "code/hooks.json").exists())
+        self.assertTrue((self.home / "cc/settings.json").exists())
+        self.assertFalse((self.home / ".codex").exists())
+        self.assertFalse((self.home / ".claude").exists())
+
+    def test_missing_files_are_offered_without_replacing_edits(self):
+        folder = self.home / ".agents/skills/auto-check"
+        folder.mkdir(parents=True)
+        self.assertIn("Missing file:", self.install("codex", "--skills"))
+        self.assertFalse((self.home / ".codex").exists())
+        (folder / "SKILL.md").write_text("local", encoding="utf-8")
+        self.install("codex", "--skills", "--repair", "--write")
+        self.assertEqual((folder / "SKILL.md").read_text(encoding="utf-8"), "local")
+        self.assertTrue((folder / "jobs.json").is_file())
+
+    def test_escaped_import(self):
+        self.only("new_rules")
+        folder = self.home / ".claude"
+        folder.mkdir()
+        (folder / "My Brain").mkdir()
+        (folder / "CLAUDE.md").write_text(r"@My\ Brain/START.md", encoding="utf-8")
+        imported = folder / "My Brain/START.md"
+        imported.write_text("Old", encoding="utf-8")
+        self.says("hi")
+        imported.write_text("New instruction", encoding="utf-8")
+        self.assertIn("New instruction", self.says("again"))
+
     def test_hook_patterns(self):
         self.config(scripts=[{"when": "before_tool", "run": self.script("gate.py", "pass"), "tools": "mcp__(read|edit)"}])
         self.install("claude", "--write")
@@ -1166,6 +1208,7 @@ class InstallTest(Case):
         after = self.settings(".claude/settings.json")["hooks"]
         self.assertEqual(sorted(h["command"] for g in after["PreToolUse"] for h in g["hooks"]), sorted([plain["command"], other["command"]]))
         self.assertEqual(after["SessionStart"], before["hooks"]["SessionStart"])
+        self.assertEqual(after, before["hooks"])
 
 
 if __name__ == "__main__":

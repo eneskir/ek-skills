@@ -15,13 +15,21 @@ class Setup(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.home = Path(temp.name)
         self.env = dict(os.environ, AUTO_CHECK_USER=temp.name, AUTO_CHECK_HOME=str(self.home / ".auto-check"))
-        self.env.pop("OPENCODE_CONFIG_DIR", None)
+        for key in ("OPENCODE_CONFIG_DIR","CLAUDE_CONFIG_DIR","CODEX_HOME"):
+            self.env.pop(key, None)
 
     def call(self, script, *args, cwd=None, data=None, code=0):
         result = subprocess.run([sys.executable, "-I", "-X", "utf8", SKILL / script, *args], cwd=cwd or self.home,
                                 input=json.dumps(data), env=self.env, text=True, encoding="utf-8", capture_output=True)
         self.assertEqual(result.returncode, code, result.stderr)
         return result.stdout
+
+    def test_workspace_prompt_does_not_log_a_rule_error(self):
+        self.call("auto_check.py", "cursor", data=dict(hook_event_name="beforeSubmitPrompt",
+                  workspace_roots=[str(self.home)], conversation_id="demo", prompt="Hello"))
+        log = self.home / ".auto-check/log.jsonl"
+        if log.exists():
+            self.assertNotIn("KeyError", log.read_text(encoding="utf-8"))
 
     def test_empty_home(self):
         tools = ["cursor", "claude", "codex", "gemini", "antigravity", "opencode"]
